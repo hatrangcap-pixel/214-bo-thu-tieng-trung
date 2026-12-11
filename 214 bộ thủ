@@ -1,0 +1,1957 @@
+<DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>214 Bộ Thủ Tiếng Trung — Học Hình Ảnh & Lập Thẻ Kiểm Tra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            han: ['"Noto Serif SC"', 'serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            creamWarm: '#FFF6E5',
+            amberBorder: '#F59E0B',
+            crimsonCard: '#991B1B',
+            oceanCard: '#0F4C81',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Nền chấm nhẹ kiểu sổ học tập ấm áp */
+    body {
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#F3D5A5 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Hiệu ứng lật thẻ 3D */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .card-flip-inner {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Viền thẻ đôi lấy cảm hứng từ poster học bộ thủ */
+    .poster-left-frame {
+      background: linear-gradient(145deg, #F59E0B 0%, #EA580C 55%, #DC2626 100%);
+      padding: 8px;
+      border-radius: 26px;
+      box-shadow: 0 14px 30px -10px rgba(180, 83, 9, 0.28);
+    }
+    .poster-right-frame {
+      background: linear-gradient(145deg, #FBBF24 0%, #F97316 100%);
+      padding: 6px;
+      border-radius: 26px;
+      box-shadow: 0 14px 30px -10px rgba(15, 76, 129, 0.16);
+    }
+
+    /* Cuộn ngang mượt cho thanh nhóm/bộ thủ trên mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .speaking-pulse {
+      animation: pulseSoft 1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF7]/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-red-600 text-white flex items-center justify-center font-han text-2xl font-bold shadow-md border-2 border-amber-200">
+          部
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
+            <span>214 Bộ Thủ Khang Hi</span>
+            <span class="hidden md:inline-flex text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+              5 Nhóm Dễ Học
+            </span>
+          </h1>
+          <p class="text-xs text-slate-600">Flashcard hình ảnh • Nghe phát âm • Lập thẻ kiểm tra</p>
+        </div>
+      </div>
+
+      <!-- Chuyển chế độ chính -->
+      <div class="flex items-center bg-amber-100/80 p-1 rounded-2xl border border-amber-200/90">
+        <button id="tab-learn" onclick="switchMode('learn')"
+          class="mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-amber-900 shadow-sm">
+          <span>📚</span>
+          <span>Học Flashcard</span>
+        </button>
+        <button id="tab-quiz" onclick="switchMode('quiz')"
+          class="mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <span>🧪</span>
+          <span>Lập Thẻ Kiểm Tra</span>
+        </button>
+      </div>
+
+      <!-- Tiến độ tổng quan -->
+      <div class="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-3 bg-white/90 px-3.5 py-2 rounded-2xl border border-amber-200">
+        <div class="text-left sm:text-right">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Đã thuộc</div>
+          <div id="global-progress-text" class="text-sm font-extrabold text-amber-700">0 / 214 (0%)</div>
+        </div>
+        <div class="w-28 sm:w-32 h-3 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thông báo trạng thái âm thanh / thao tác -->
+    <div id="status-banner" class="hidden bg-amber-900 text-amber-50 text-xs px-4 py-2 text-center font-medium"></div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- ========================================================== -->
+    <!-- PHẦN 1: CHẾ ĐỘ HỌC FLASHCARD & DANH SÁCH 5 NHÓM            -->
+    <!-- ========================================================== -->
+    <section id="learn-section" class="space-y-6">
+
+      <!-- Bộ chọn 5 nhóm dễ học -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span>🗂️ Chọn 1 trong 5 Nhóm Dễ Học</span>
+          </h2>
+          <div class="flex items-center gap-2 text-xs">
+            <button onclick="filterOnlyMasteredToggle()" id="btn-filter-unlearned"
+              class="px-3 py-1.5 rounded-xl font-semibold border border-amber-300 bg-white hover:bg-amber-50 text-slate-700 transition">
+              Lọc: Tất cả bộ thủ
+            </button>
+            <button onclick="openQuickQuizFromCurrentGroup()"
+              class="px-3 py-1.5 rounded-xl font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow hover:brightness-105 transition">
+              ⚡ Kiểm tra nhanh nhóm này
+            </button>
+          </div>
+        </div>
+
+        <div id="groups-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+
+      <!-- Khung Flashcard Song Song Kiểu Áp Phích Trực Quan -->
+      <div class="bg-white/75 backdrop-blur-sm rounded-3xl border border-amber-200/90 p-3 sm:p-6 shadow-sm">
+        <!-- Thanh điều khiển trên thẻ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-amber-100">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="current-group-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              Nhóm 1
+            </span>
+            <span id="card-position-text" class="text-xs sm:text-sm font-semibold text-slate-600">
+              Thẻ 1 / ... (Bộ #1)
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Nút nghe đọc bộ thủ -->
+            <button id="btn-speak-rad" onclick="speakCurrentRadical()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm flex items-center gap-1.5 transition active:scale-95">
+              <span id="speak-icon">🔊</span>
+              <span>Nghe đọc bộ thủ</span>
+            </button>
+
+            <!-- Nút đánh dấu thuộc -->
+            <button id="btn-toggle-mastered" onclick="toggleMasteredCurrent()"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center gap-1.5 active:scale-95">
+              <span id="mastered-icon">☆</span>
+              <span id="mastered-label">Đánh dấu đã thuộc</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bố cục 2 cột giống phong cách flashcard minh họa: Trái (Chữ + Hình ảnh) / Phải (Giải thích & Ví dụ) -->
+        <div id="flashcard-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Cột trái: Chữ Hán lớn, Biến thể, Hình vẽ sinh động, Pinyin & Hán Việt -->
+          <div class="lg:col-span-5 poster-left-frame flex">
+            <div class="w-full bg-[#FFFDF7] rounded-[20px] p-4 sm:p-5 flex flex-col justify-between border border-amber-200 relative overflow-hidden">
+              <!-- Nhãn trên cùng -->
+              <div class="flex items-start justify-between gap-2 z-10">
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-red-800">
+                    Bộ Thủ #<span id="fc-num">1</span> • <span id="fc-strokes">1 nét</span>
+                  </div>
+                  <div class="flex items-baseline gap-2 mt-0.5">
+                    <span id="fc-title-vi" class="text-2xl sm:text-3xl font-black text-red-900 uppercase">NHẤT</span>
+                    <span class="text-slate-400 font-bold">|</span>
+                    <span id="fc-pinyin" class="text-lg sm:text-xl font-bold text-slate-800">yī</span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-semibold text-amber-800 mt-0.5">
+                    Âm Hán Việt: <span id="fc-hanviet" class="underline decoration-amber-400 decoration-2">Nhất</span>
+                  </div>
+                </div>
+
+                <!-- Badge đã thuộc -->
+                <span id="fc-mastered-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                  ✓ Đã thuộc
+                </span>
+              </div>
+
+              <!-- Khu vực trung tâm: Chữ Hán chính + Hình minh họa SVG sinh động + Biến thể -->
+              <div class="my-4 flex items-center justify-around gap-2 min-h-[195px] sm:min-h-[220px] relative">
+                <!-- Chữ chính + SVG minh họa sinh động -->
+                <div class="flex flex-col items-center">
+                  <div class="relative flex items-center justify-center">
+                    <span id="fc-char" class="font-han text-7xl sm:text-8xl font-black text-slate-900 leading-none select-none drop-shadow-sm">
+                      一
+                    </span>
+                    <div id="fc-svg-art" class="ml-1 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                      <!-- SVG minh họa sinh động vẽ bằng JS -->
+                    </div>
+                  </div>
+                  <span id="fc-main-label" class="mt-2 text-xs font-bold text-sky-900 bg-sky-100/90 px-3 py-1 rounded-full border border-sky-200">
+                    Dạng chuẩn
+                  </span>
+                </div>
+
+                <!-- Khối biến thể (nếu có) -->
+                <div id="fc-variant-box" class="flex flex-col items-center bg-amber-50/90 border border-amber-200 rounded-2xl p-2.5 min-w-[84px]">
+                  <span class="text-[10px] font-extrabold uppercase text-amber-800 mb-1">Biến thể</span>
+                  <span id="fc-variant-char" class="font-han text-4xl sm:text-5xl font-bold text-slate-800 leading-none">—</span>
+                  <span id="fc-variant-note" class="text-[11px] text-center text-slate-600 mt-1.5 max-w-[92px]">Không có</span>
+                </div>
+              </div>
+
+              <!-- Chân thẻ trái: Ý nghĩa cốt lõi -->
+              <div class="bg-gradient-to-r from-red-700 via-red-600 to-amber-600 text-white rounded-2xl px-4 py-3 text-center shadow-inner">
+                <div class="text-[11px] uppercase tracking-wider font-semibold text-amber-100">Ý nghĩa chính</div>
+                <div id="fc-meaning" class="text-lg sm:text-xl font-extrabold tracking-wide">Một, số một</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Quy tắc vị trí, Mẹo ghi nhớ & Ví dụ từ vựng -->
+          <div class="lg:col-span-7 poster-right-frame flex">
+            <div class="w-full bg-[#FFFDF7] rounded-[20px] p-4 sm:p-6 flex flex-col justify-between border border-amber-200 space-y-4">
+              <!-- Phần trên: Vị trí ghép chữ & Giải thích biến thể -->
+              <div>
+                <div class="flex items-center justify-between gap-2 border-b-2 border-amber-200/80 pb-2 mb-3">
+                  <h3 class="text-lg sm:text-xl font-extrabold text-sky-900 flex items-center gap-2">
+                    <span>📌 Vị Trí Ghép Chữ & Quy Tắc</span>
+                  </h3>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-800 border border-sky-200" id="fc-group-stroke-tag">
+                    Nét cơ bản
+                  </span>
+                </div>
+
+                <ul class="space-y-2.5 text-sm text-slate-700">
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 w-2 h-2 rounded-full bg-sky-700 shrink-0"></span>
+                    <div>
+                      <span class="font-bold text-slate-900">Vị trí thường gặp:</span>
+                      <span id="fc-position">Đứng độc lập hoặc làm phần trên/dưới khi ghép chữ.</span>
+                    </div>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-1.5 w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
+                    <div>
+                      <span class="font-bold text-slate-900">Lưu ý biến thể:</span>
+                      <span id="fc-variant-explain">Giữ nguyên dạng nét ngang khi ghép chữ.</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Phần giữa: Mẹo nhớ hình ảnh -->
+              <div class="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-3.5 sm:p-4">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1 flex items-center gap-1.5">
+                  <span>💡 Mẹo Gợi Nhớ Hình Ảnh</span>
+                </div>
+                <p id="fc-mnemonic" class="text-sm text-slate-800 leading-relaxed font-medium">
+                  Một nét ngang dứt khoát tượng trưng cho con số 1 đầu tiên.
+                </p>
+              </div>
+
+              <!-- Phần dưới: Ví dụ từ ghép sinh động -->
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <h4 class="text-sm sm:text-base font-extrabold text-sky-900 flex items-center gap-1.5">
+                    <span>📖 Ví Dụ Từ Ghép</span>
+                  </h4>
+                  <button onclick="speakCurrentExamples()"
+                    class="text-xs font-bold px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition flex items-center gap-1">
+                    <span>🔊</span>
+                    <span>Đọc ví dụ</span>
+                  </button>
+                </div>
+
+                <div id="fc-examples" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <!-- Render ví dụ từ ghép bằng JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút điều hướng Trước / Sau / Ngẫu nhiên -->
+        <div class="mt-5 pt-4 border-t border-amber-100 flex items-center justify-between gap-2">
+          <button onclick="prevCard()"
+            class="px-4 sm:px-5 py-2.5 rounded-2xl font-bold text-sm bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 shadow-sm transition flex items-center gap-1.5 active:scale-95">
+            <span>←</span>
+            <span>Trước</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button onclick="randomCardInGroup()"
+              class="px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition active:scale-95">
+              🎲 Ngẫu nhiên
+            </button>
+            <button onclick="markAndNext()"
+              class="hidden sm:inline-flex px-4 py-2.5 rounded-2xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition items-center gap-1.5 active:scale-95">
+              <span>✓ Đã thuộc &amp; Tiếp</span>
+            </button>
+          </div>
+
+          <button onclick="nextCard()"
+            class="px-4 sm:px-5 py-2.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-105 text-white shadow transition flex items-center gap-1.5 active:scale-95">
+            <span>Sau</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bảng lưới toàn bộ bộ thủ trong nhóm hiện tại để nhảy nhanh -->
+      <div class="bg-white/80 rounded-3xl border border-amber-200/80 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 id="group-browser-title" class="text-sm sm:text-base font-extrabold text-slate-800">
+            Danh sách bộ thủ trong nhóm
+          </h3>
+          <span class="text-xs text-slate-500">Chạm vào một ô để mở ngay thẻ đó</span>
+        </div>
+        <div id="group-radicals-grid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
+          <!-- Render danh sách bộ thủ của nhóm -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- PHẦN 2: CHẾ ĐỘ LẬP THẺ KIỂM TRA (QUIZ & FLASHCARD TEST)     -->
+    <!-- ========================================================== -->
+    <section id="quiz-section" class="hidden space-y-6">
+
+      <!-- Bảng lập bộ thẻ kiểm tra tùy chỉnh -->
+      <div id="quiz-setup-panel" class="bg-white/90 rounded-3xl border-2 border-amber-200 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-amber-100">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🎯 Lập Bộ Thẻ Kiểm Tra Tùy Chỉnh</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Tự chọn nhóm bộ thủ, trạng thái thuộc/chưa thuộc, số lượng thẻ và hình thức kiểm tra phù hợp với mục tiêu của bạn.
+            </p>
+          </div>
+          <div id="review-queue-badge" class="hidden px-3.5 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
+            Có <span id="review-queue-count">0</span> thẻ cần ôn lại
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <!-- 1. Chọn nhóm -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80">
+            <label for="quiz-group-select" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">
+              1. Phạm vi nhóm
+            </label>
+            <select id="quiz-group-select" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="all">Tất cả 5 nhóm (214 bộ)</option>
+              <option value="review">📌 Danh sách thẻ cần ôn lại</option>
+              <option value="1">Nhóm 1: Thiên nhiên &amp; Thời tiết</option>
+              <option value="2">Nhóm 2: Con người &amp; Cơ thể</option>
+              <option value="3">Nhóm 3: Nhà cửa, Đồ vật &amp; Công cụ</option>
+              <option value="4">Nhóm 4: Động vật &amp; Thực vật</option>
+              <option value="5">Nhóm 5: Hành động, Phương hướng &amp; Trừu tượng</option>
+            </select>
+          </div>
+
+          <!-- 2. Trạng thái học -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80">
+            <label for="quiz-status-select" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">
+              2. Trạng thái thẻ
+            </label>
+            <select id="quiz-status-select" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="all">Tất cả thẻ</option>
+              <option value="unlearned">Chỉ thẻ chưa thuộc</option>
+              <option value="learned">Chỉ thẻ đã thuộc</option>
+            </select>
+          </div>
+
+          <!-- 3. Số lượng thẻ -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80">
+            <label for="quiz-count-select" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">
+              3. Số lượng thẻ kiểm tra
+            </label>
+            <select id="quiz-count-select" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="5">5 thẻ</option>
+              <option value="10" selected>10 thẻ</option>
+              <option value="20">20 thẻ</option>
+              <option value="all">Tất cả thẻ phù hợp</option>
+            </select>
+          </div>
+
+          <!-- 4. Loại kiểm tra -->
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80">
+            <label for="quiz-type-select" class="block text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-2">
+              4. Hình thức kiểm tra
+            </label>
+            <select id="quiz-type-select" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="flip">Lật thẻ tự đánh giá (Đúng / Chưa thuộc)</option>
+              <option value="meaning-to-char">Trắc nghiệm: Nghĩa → Chọn Chữ / Bộ thủ</option>
+              <option value="char-to-meaning">Trắc nghiệm: Nhìn &amp; Nghe Chữ → Chọn Nghĩa</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="quiz-setup-warning" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button onclick="startQuizFromSetup()"
+            class="px-6 py-3 rounded-2xl font-extrabold text-sm sm:text-base bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white shadow-md hover:brightness-105 transition active:scale-95">
+            🚀 Bắt Đầu Làm Bài Kiểm Tra
+          </button>
+
+          <button onclick="startReviewQueueQuiz()" id="btn-start-review-quiz"
+            class="hidden px-4 py-3 rounded-2xl font-bold text-sm bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 transition">
+            🔁 Ôn ngay danh sách thẻ cần ôn lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung đang làm bài kiểm tra -->
+      <div id="quiz-active-panel" class="hidden bg-white/90 rounded-3xl border-2 border-amber-200 p-4 sm:p-7 shadow-sm space-y-5">
+        <!-- Thanh tiến độ bài kiểm tra -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-amber-100">
+          <div>
+            <span id="quiz-progress-label" class="text-sm sm:text-base font-extrabold text-slate-900">Câu 1 / 10</span>
+            <span id="quiz-mode-badge" class="ml-2 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900"></span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-bold text-emerald-700">Đúng: <span id="quiz-score-correct">0</span></span>
+            <button onclick="quitQuizToSetup()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              ← Thiết lập lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Vùng nội dung câu hỏi / thẻ kiểm tra -->
+        <div id="quiz-stage" class="min-h-[320px] flex flex-col justify-center">
+          <!-- Render bằng JS theo từng loại quiz -->
+        </div>
+      </div>
+
+      <!-- Khung tổng kết kết quả kiểm tra -->
+      <div id="quiz-result-panel" class="hidden bg-white/95 rounded-3xl border-2 border-amber-300 p-5 sm:p-8 shadow-md space-y-6">
+        <div class="text-center max-w-xl mx-auto">
+          <div id="result-trophy" class="text-5xl mb-2">🎉</div>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">Hoàn Thành Thẻ Kiểm Tra!</h3>
+          <p id="result-summary-text" class="text-sm sm:text-base text-slate-600 mt-1.5"></p>
+
+          <div class="grid grid-cols-3 gap-3 mt-5">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-emerald-700">Làm đúng / Thuộc</div>
+              <div id="res-correct-count" class="text-2xl font-black text-emerald-800 mt-0.5">0</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-rose-700">Cần ôn lại</div>
+              <div id="res-wrong-count" class="text-2xl font-black text-rose-800 mt-0.5">0</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+              <div class="text-xs font-bold text-amber-800">Tỉ lệ chính xác</div>
+              <div id="res-accuracy" class="text-2xl font-black text-amber-900 mt-0.5">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danh sách thẻ làm sai / chưa thuộc trong lượt vừa rồi -->
+        <div id="result-missed-container" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm sm:text-base font-extrabold text-rose-900">
+              📌 Các bộ thủ cần ôn lại (<span id="res-missed-list-count">0</span>)
+            </h4>
+            <button onclick="sendMissedToReviewAndQuiz()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+              ➕ Đưa vào danh sách ôn &amp; Kiểm tra ngay các thẻ này
+            </button>
+          </div>
+          <div id="result-missed-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button onclick="startQuizFromSetup()"
+            class="px-5 py-2.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow hover:brightness-105 transition">
+            🔄 Làm lại lượt mới
+          </button>
+          <button onclick="backToQuizSetup()"
+            class="px-5 py-2.5 rounded-2xl font-bold text-sm bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 transition">
+            ⚙️ Đổi cấu hình thẻ
+          </button>
+          <button onclick="switchMode('learn')"
+            class="px-5 py-2.5 rounded-2xl font-bold text-sm bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 transition">
+            📚 Quay lại học Flashcard
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-amber-200/70 bg-white/70 py-4 px-4 text-center text-xs text-slate-500">
+    Hệ thống 214 Bộ Thủ Khang Hi • Phân loại 5 nhóm trực quan • Tiến độ lưu tự động trên trình duyệt của bạn.
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- DỮ LIỆU ĐẦY ĐỦ 214 BỘ THỦ KHANG HI (1 -> 214, KHÔNG THIẾU KHÔNG TRÙNG) -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Cấu trúc dữ liệu 5 nhóm dễ học:
+     * g1: Thiên nhiên & Thời tiết
+     * g2: Con người & Cơ thể
+     * g3: Nhà cửa, Đồ vật & Công cụ
+     * g4: Động vật & Thực vật
+     * g5: Hành động, Phương hướng & Khái niệm trừu tượng
+     */
+    const GROUPS_META = [
+      {
+        id: 1,
+        name: "Nhóm 1: Thiên nhiên & Thời tiết",
+        shortName: "Thiên nhiên & Thời tiết",
+        icon: "🌊",
+        desc: "Nước, lửa, đất, đá, núi, mặt trời, trăng, mưa, gió, sấm chớp..."
+      },
+      {
+        id: 2,
+        name: "Nhóm 2: Con người & Cơ thể",
+        shortName: "Con người & Cơ thể",
+        icon: "👁️",
+        desc: "Người, tay, chân, mắt, miệng, tâm, đầu, tóc, xương, thịt, lời nói..."
+      },
+      {
+        id: 3,
+        name: "Nhóm 3: Nhà cửa, Đồ vật & Công cụ",
+        shortName: "Nhà cửa & Đồ vật",
+        icon: "🏠",
+        desc: "Mái nhà, cửa, xe, dao, cung, ngọc, vàng, y phục, bát đĩa, công cụ..."
+      },
+      {
+        id: 4,
+        name: "Nhóm 4: Động vật & Thực vật",
+        shortName: "Động & Thực vật",
+        icon: "🌿",
+        desc: "Thú, chó, chim, cá, côn trùng, cỏ, cây, lúa, tre, sừng, lông..."
+      },
+      {
+        id: 5,
+        name: "Nhóm 5: Hành động, Phương hướng & Trừu tượng",
+        shortName: "Hành động & Trừu tượng",
+        icon: "🧭",
+        desc: "Đi, đến, vào, ra, lớn, nhỏ, cao, thấp, màu sắc, số đếm, bản thân..."
+      }
+    ];
+
+    /**
+     * Danh sách đầy đủ 214 bộ thủ Khang Hi.
+     * Mỗi phần tử: [num, char, variant, pinyin, hanViet, meaning, strokes, group, pos, varNote, mnemonic, ex1, ex2]
+     * Trong đó ex1, ex2 là mảng 3 phần tử: [chữ ghép, pinyin, nghĩa tiếng Việt]
+     */
+    const RADICALS_214 = [
+      [1, "一", "", "yī", "Nhất", "Một, số một", 1, 5, "Đứng độc lập hoặc làm phần trên/dưới khi ghép chữ.", "Giữ nguyên nét ngang.", "Một nét ngang thẳng tắp tượng trưng cho số 1.", ["天", "tiān", "trời"], ["三", "sān", "số ba"]],
+      [2, "丨", "亅", "gǔn", "Cổn", "Nét sổ, đường thẳng đứng", 1, 5, "Thường nằm giữa hoặc nối các nét trong chữ.", "Có thể biến thành móc sổ 亅.", "Một nét sổ thẳng đứng như cây gậy cắm xuống.", ["中", "zhōng", "giữa, trung tâm"], ["十", "shí", "số mười"]],
+      [3, "丶", "", "zhǔ", "Chủ", "Điểm, chấm", 1, 5, "Xuất hiện ở đầu, góc hoặc làm nét chấm phụ.", "Ít biến dạng, thường là chấm ngắn.", "Một giọt mực/điểm nhấn nhỏ trên trang giấy.", ["主", "zhǔ", "chủ, chính"], ["丸", "wán", "viên tròn"]],
+      [4, "丿", "乀", "piě", "Phiệt", "Nét phẩy, xiên trái", 1, 5, "Thường ở đầu chữ hoặc phần bên trái.", "Có thể kéo dài thành nét mác 乀.", "Nét gạch chéo xuống bên trái như lưỡi liềm lướt qua.", ["千", "qiān", "nghìn"], ["生", "shēng", "sinh ra, sống"]],
+      [5, "乙", "乚", "yǐ", "Ất", "Thiên can thứ 2, cong móc", 1, 5, "Thường làm nét uốn lượn hoặc móc dưới.", "Biến thể 乚 thường nằm ở đáy chữ.", "Nét uốn cong mềm mại như thân con cá uốn lượn.", ["九", "jiǔ", "số chín"], ["也", "yě", "cũng"]],
+      [6, "亅", "", "jué", "Quyết", "Nét sổ móc", 1, 5, "Thường nằm bên phải hoặc cuối nét sổ.", "Giữ nguyên nét móc lên ở cuối.", "Nét sổ thẳng rồi hất móc lên như chiếc lưỡi câu.", ["了", "le / liǎo", "rồi / hiểu rõ"], ["事", "shì", "việc, sự việc"]],
+
+      [7, "二", "", "èr", "Nhị", "Hai, số hai", 2, 5, "Thường làm phần trên, dưới hoặc lõi chữ.", "Giữ nguyên hai nét ngang song song.", "Hai nét ngang xếp tầng tượng trưng cho số 2.", ["云", "yún", "mây"], ["五", "wǔ", "số năm"]],
+      [8, "亠", "", "tóu", "Đầu", "Nét đầu, phần đầu trên", 2, 2, "Luôn đứng ở trên cùng của chữ.", "Thường phủ lên phần thân bên dưới.", "Một chấm trên và một nét ngang như cái mũ đội đầu.", ["京", "jīng", "kinh đô"], ["交", "jiāo", "giao lưu, nộp"]],
+      [9, "人", "亻", "rén", "Nhân", "Người", 2, 2, "Đứng độc lập hoặc bên trái (dạng 亻).", "Đứng bên trái biến thành đứng nhân 亻.", "Hai nét chụm lại như dáng người bước đi.", ["你", "nǐ", "bạn"], ["休", "xiū", "nghỉ ngơi"]],
+      [10, "儿", "", "ér", "Nhi", "Con trai, người trẻ, chân người", 2, 2, "Thường nằm ở phần chân/dưới của chữ.", "Giữ nguyên hai nét chân cong.", "Hai chân nhỏ bước đi của trẻ nhỏ.", ["元", "yuán", "nguyên, đồng tiền"], ["先", "xiān", "trước, tiên"]],
+      [11, "入", "", "rù", "Nhập", "Vào, đi vào", 2, 5, "Thường ở trên hoặc làm thành phần nghĩa vào.", "Giữ nguyên hai nét khép mở.", "Hai nét khép lại như mở cửa bước vào trong.", ["内", "nèi", "bên trong"], ["全", "quán", "toàn bộ, đầy đủ"]],
+      [12, "八", "", "bā", "Bát", "Tám, tách ra, chia ra", 2, 5, "Thường ở trên hoặc dưới, mang ý tách ra.", "Đôi khi hơi xòe rộng hơn.", "Hai nét tách sang hai bên như chia đôi.", ["公", "gōng", "công bằng, chung"], ["分", "fēn", "chia, phút"]],
+      [13, "冂", "", "jiōng", "Quynh", "Vùng biên giới, khung bao ngoài", 2, 3, "Bao quanh phần trên và hai bên chữ.", "Tạo khung che chở phía trên.", "Khung mở ở dưới như mái hiên rộng.", ["同", "tóng", "cùng, giống nhau"], ["周", "zhōu", "chu vi, tuần"]],
+      [14, "冖", "", "mì", "Mịch", "Trùm lên, che phủ", 2, 3, "Nằm ở phía trên để che phủ phần dưới.", "Gần giống mái che ngang ngắn.", "Chiếc khăn trùm phủ lên vật bên dưới.", ["冠", "guān", "mũ, quán quân"], ["军", "jūn", "quân đội"]],
+      [15, "冫", "", "bīng", "Băng", "Băng, nước đá, lạnh", 2, 1, "Thường đứng bên trái, liên quan đến băng lạnh.", "Luôn gồm hai nét chấm/hất gọn.", "Hai giọt băng lạnh buốt nằm bên cạnh.", ["冷", "lěng", "lạnh"], ["冰", "bīng", "băng, nước đá"]],
+      [16, "几", "", "jī", "Kỷ", "Ghế đẩu, bàn nhỏ, suýt nữa", 2, 3, "Có thể đứng độc lập hoặc làm khung bên ngoài.", "Giữ nguyên dáng chiếc ghế nhỏ.", "Hình chiếc ghế đẩu nhỏ nhắn có chân cong.", ["风", "fēng", "gió"], ["凡", "fán", "phàm, bình thường"]],
+      [17, "凵", "", "kǎn", "Khảm", "Há miệng, hố sâu, cái hộp mở", 2, 3, "Thường làm khung chứa ở dưới hoặc bao quanh.", "Mở miệng lên trên.", "Hố trũng hoặc chiếc chậu mở miệng nhận đồ.", ["凶", "xiōng", "hung dữ"], ["画", "huà", "vẽ, bức tranh"]],
+      [18, "刀", "刂", "dāo", "Đao", "Con dao, lưỡi dao", 2, 3, "Đứng độc lập hoặc bên phải (dạng 刂).", "Sang bên phải thu gọn thành lập đao 刂.", "Lưỡi dao sắc bén có chuôi cầm.", ["分", "fēn", "phân chia"], ["到", "dào", "đến, tới"]],
+      [19, "力", "", "lì", "Lực", "Sức mạnh, sức lực", 2, 2, "Thường nằm bên phải hoặc dưới của chữ.", "Giữ nguyên nét cong khỏe khoắn.", "Cánh tay gồng sức đầy năng lượng.", ["男", "nán", "nam giới"], ["动", "dòng", "chuyển động"]],
+      [20, "勹", "", "bāo", "Bao", "Bao bọc, ôm lấy", 2, 3, "Bao lấy phần nội dung bên trong.", "Tạo dáng vòng cung ôm trọn.", "Cánh tay cong ôm gói đồ vào lòng.", ["包", "bāo", "bao, túi, gói"], ["句", "jù", "câu"]],
+      [21, "匕", "", "bǐ", "Chủy", "Cái thìa, dao găm nhỏ, so sánh", 2, 3, "Có thể nằm trên, dưới hoặc ghép thành chữ.", "Giữ nguyên nét cong móc.", "Chiếc thìa nhỏ múc thức ăn.", ["北", "běi", "phương bắc"], ["化", "huà", "hóa, biến đổi"]],
+      [22, "匚", "", "fāng", "Phương", "Cái rương, hộp đựng, khung vuông", 2, 3, "Bao phía trên, trái và dưới (mở bên phải).", "Tạo thành cái hòm ngang.", ["区", "qū", "khu vực"], ["医", "yī", "y học, bác sĩ"]],
+      [23, "匸", "", "xǐ", "Hề", "Che giấu, giấu kín", 2, 5, "Bao quanh phần bên trong tương tự khung hộp.", "Biến thể khung ẩn giấu.", "Khung che khuất vật nằm bên trong.", ["匹", "pǐ", "con (ngựa/vải), cặp"], ["匿", "nì", "ẩn náu"]],
+      [24, "十", "", "shí", "Thập", "Mười, số 10, đầy đủ", 2, 5, "Đứng độc lập hoặc làm bộ phận trên/dưới/trái.", "Giữ nguyên dấu cộng giao nhau.", "Dấu cộng giao nhau tượng trưng cho số 10 tròn trịa.", ["千", "qiān", "nghìn"], ["南", "nán", "phương nam"]],
+      [25, "卜", "", "bo / bǔ", "Bốc", "Bói toán, xem quẻ", 2, 5, "Thường ở trên, dưới hoặc bên phải.", "Gồm nét sổ và nét chấm tách ra.", "Vết nứt trên mai rùa khi xem bói.", ["占", "zhàn", "chiếm, bói"], ["外", "wài", "bên ngoài"]],
+      [26, "卩", "㔾", "jié", "Tiết", "Đốt tre, phù tiết, ấn tín", 2, 3, "Thường đứng bên phải của chữ.", "Có thể thu gọn thành 㔾 ở dưới/cạnh.", "Đốt tre làm thẻ tín vật ngày xưa.", ["印", "yìn", "in, dấu ấn"], ["却", "què", "nhưng, lại"]],
+      [27, "厂", "", "hǎn", "Hán", "Vách núi, sườn đá, xưởng", 2, 1, "Bao phủ phía trên và bên trái chữ.", "Giữ nguyên dáng mái dốc vách đá.", "Vách đá nhô ra làm chỗ trú ẩn.", ["原", "yuán", "nguyên thủy, thảo nguyên"], ["厚", "hòu", "dày, sâu sắc"]],
+      [28, "厶", "", "sī", "Tư", "Riêng tư, cá nhân, tự mình", 2, 5, "Thường làm thành phần phụ bên dưới hoặc trong chữ.", "Nét uốn tam giác nhỏ.", "Vòng khép kín gợi ý sự riêng tư, kín đáo.", ["去", "qù", "đi"], ["私", "sī", "tư nhân, riêng tư"]],
+      [29, "又", "", "yòu", "Hựu", "Lại nữa, tay phải, thêm nữa", 2, 2, "Thường ở bên phải hoặc dưới, gợi bàn tay/lặp lại.", "Giữ nguyên hai nét giao nhau.", "Bàn tay phải đưa ra làm thêm lần nữa.", ["友", "yǒu", "bạn bè"], ["双", "shuāng", "đôi, cặp"]],
+
+      [30, "口", "", "kǒu", "Khẩu", "Miệng, lỗ mở, cửa", 3, 2, "Đứng độc lập hoặc làm bộ phận trái/trên/dưới.", "Giữ nguyên hình vuông nhỏ gọn.", "Ô vuông nhỏ như cái miệng đang mở.", ["吃", "chī", "ăn"], ["喝", "hē", "uống"]],
+      [31, "囗", "", "wéi", "Vi", "Bao vây, khung vây quanh", 3, 3, "Bao trọn cả bốn phía của chữ bên trong.", "Tạo thành vòng tường thành khép kín.", "Khung vuông bao bọc mọi thứ bên trong.", ["国", "guó", "nước, quốc gia"], ["园", "yuán", "vườn, công viên"]],
+      [32, "土", "扌", "tǔ", "Thổ", "Đất, thổ nhưỡng, đất đai", 3, 1, "Thường nằm bên trái, dưới hoặc làm nền chữ.", "Đôi khi bị nhầm với bộ Tài gảy 扌 (khác nét).", "Lớp đất mặt và lớp đất sâu có cọc cắm.", ["地", "dì", "đất, mặt đất"], ["城", "chéng", "thành phố"]],
+      [33, "士", "", "shì", "Sĩ", "Kẻ sĩ, người học thức, binh sĩ", 3, 2, "Thường nằm trên hoặc dưới (nét ngang trên dài hơn).", "Khác bộ Thổ ở độ dài nét ngang.", "Người có học vấn đứng thẳng trang nghiêm.", ["壮", "zhuàng", "tráng kiện, hùng tráng"], ["声", "shēng", "âm thanh, tiếng"]],
+      [34, "夂", "", "zhǐ", "Truy", "Đi tới, bước chân từ trên xuống", 3, 5, "Thường nằm ở phần dưới của chữ.", "Gần giống bộ Tuy 攵 nhưng khác nét.", "Dáng bước chân đi xuống chầm chậm.", ["夏", "xià", "mùa hạ"], ["处", "chù", "nơi chốn, xử lý"]],
+      [35, "夊", "", "suī", "Tuy", "Đi chậm, lê bước", 3, 5, "Thường nằm ở phần dưới, gợi bước chân chậm rãi.", "Nét phẩy/mác xòe ở dưới.", "Bước chân chậm rãi dò dẫm từng bước.", ["爱", "ài", "yêu, tình yêu"], ["复", "fù", "lặp lại, khôi phục"]],
+      [36, "夕", "", "xī", "Tịch", "Chiều tối, hoàng hôn, đêm", 3, 1, "Có thể đứng độc lập hoặc làm phần cấu tạo chữ.", "Giữ nguyên dáng khuyết nửa vầng.", "Ánh trăng non mờ ảo lúc chiều tà.", ["外", "wài", "ngoài"], ["夜", "yè", "đêm"]],
+      [37, "大", "", "dà", "Đại", "To lớn, rộng lớn, vĩ đại", 3, 5, "Đứng độc lập hoặc làm thành phần trên/trái.", "Giữ nguyên dáng dang rộng.", "Người dang rộng hai tay thể hiện sự to lớn.", ["天", "tiān", "bầu trời"], ["太", "tài", "quá, rất"]],
+      [38, "女", "", "nǚ", "Nữ", "Con gái, phụ nữ, phái nữ", 3, 2, "Thường đứng bên trái hoặc làm bộ phận cấu tạo.", "Nét uốn mềm mại gợi dáng ngồi.", "Hình ảnh người phụ nữ ngồi duyên dáng.", ["好", "hǎo", "tốt, đẹp"], ["妈", "mā", "mẹ"]],
+      [39, "子", "孑", "zǐ", "Tử", "Con, trẻ nhỏ, hạt giống", 3, 2, "Thường đứng bên trái, dưới hoặc độc lập.", "Có thể biến thành 孑 khi thiếu nét ngang.", "Em bé quấn tã đáng yêu.", ["学", "xué", "học"], ["字", "zì", "chữ, ký tự"]],
+      [40, "宀", "", "mián", "Miên", "Mái nhà, che chở", 3, 3, "Luôn đứng ở trên cùng, bao phủ phía dưới.", "Giống mái nhà có ống khói/nóc.", "Mái nhà che mưa nắng cho gia đình.", ["家", "jiā", "nhà, gia đình"], ["安", "ān", "an toàn, bình yên"]],
+      [41, "寸", "", "cùn", "Thốn", "Đơn vị đo tấc (c寸), bàn tay", 3, 3, "Thường nằm bên phải hoặc dưới của chữ.", "Giữ nguyên dáng chữ thập có chấm.", "Bàn tay đo độ dài một tấc.", ["对", "duì", "đúng, đối diện"], ["封", "fēng", "phong tỏa, phong thư"]],
+      [42, "小", "⺌", "xiǎo", "Tiểu", "Nhỏ bé, ít ỏi", 3, 5, "Có thể đứng trên, dưới hoặc thu gọn thành ⺌.", "Khi đứng trên thường biến thành ⺌.", "Một chấm nhỏ ở giữa và hai nét hai bên.", ["少", "shǎo", "ít, thiếu"], ["尖", "jiān", "nhọn, sắc nhọn"]],
+      [43, "尢", "尣", "wāng", "Uông", "Chân yếu, khập khiễng, cong vẹo", 3, 2, "Thường nằm bên trái hoặc trên.", "Có thể biến thành 尣.", "Dáng chân hơi cong, bước đi yếu ớt.", ["就", "jiù", "liền, ngay, tựu"], ["尬", "gà", "ngượng nghịu"]],
+      [44, "尸", "", "shī", "Thi", "Thi thể, dáng nằm/ngồi, nhà cửa", 3, 2, "Bao phía trên và bên trái, gợi dáng người/nhà.", "Giữ nguyên dáng góc vuông kéo phẩy.", "Dáng người nằm/ngồi hoặc mái hiên dài.", ["居", "jū", "ở, cư trú"], ["展", "zhǎn", "mở rộng, triển lãm"]],
+      [45, "屮", "", "chè", "Triệt", "Cây non mới mọc, mầm cây", 3, 4, "Thường làm thành phần trên hoặc cấu tạo chữ.", "Gợi mầm cây đâm chồi.", "Mầm cây non nhú lên khỏi mặt đất.", ["屯", "tún / zhūn", "đồn trú, tích trữ"], ["逆", "nì", "ngược lại, chống đối"]],
+      [46, "山", "", "shān", "Sơn", "Núi, ngọn núi", 3, 1, "Đứng độc lập hoặc làm thành phần trên/dưới/trái.", "Giữ nguyên ba đỉnh núi nhô cao.", "Ba ngọn núi nhấp nhô nối tiếp nhau.", ["山", "shān", "núi"], ["岛", "dǎo", "hòn đảo"]],
+      [47, "巛", "川", "chuān", "Xuyên", "Sông ngòi, dòng chảy", 3, 1, "Thường xuất hiện trong chữ về sông, suối, chảy.", "Thường gặp dưới dạng 川 (sông).", "Ba dòng nước chảy song song cuồn cuộn.", ["川", "chuān", "sông, đồng bằng"], ["州", "zhōu", "châu, tỉnh"]],
+      [48, "工", "", "gōng", "Công", "Công việc, thợ thủ công, chế tạo", 3, 3, "Đứng độc lập hoặc làm thành phần cấu tạo.", "Hai nét ngang nối với nét sổ ở giữa.", "Thước góc vuông của người thợ làm việc.", ["工", "gōng", "công việc, công nhân"], ["左", "zuǒ", "bên trái"]],
+      [49, "己", "已 / 巳", "jǐ", "Kỷ", "Bản thân mình, tự mình", 3, 5, "Đứng độc lập hoặc làm bộ phận trong chữ.", "Cần phân biệt với 已 (đã) và 巳 (Tỵ).", "Sợi chỉ dệt nối liền tự thân mình.", ["已", "yǐ", "đã"], ["记", "jì", "ghi nhớ, nhật ký"]],
+      [50, "巾", "", "jīn", "Cân", "Khăn, vải, khăn choàng", 3, 3, "Thường đứng bên trái hoặc dưới, liên quan đến vải/khăn.", "Giữ nguyên dáng chiếc khăn rủ.", "Chiếc khăn vải treo rủ xuống.", ["师", "shī", "thầy giáo, sư đoàn"], ["帽", "mào", "mũ, nón"]],
+      [51, "干", "", "gān", "Can", "Can thiệp, làm, khô ráo, can (thiên can)", 3, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo chữ.", "Nét ngang trên ngắn hơn nét ngang dưới.", "Cái khiên hoặc cây cọc thẳng đứng.", ["干", "gān / gàn", "khô / làm"], ["平", "píng", "bằng phẳng, bình yên"]],
+      [52, "幺", "", "yāo", "Yêu", "Nhỏ bé, non nớt, sợi tơ nhỏ", 3, 4, "Thường xuất hiện thành cặp hoặc phần nhỏ trong chữ.", "Gợi sợi tơ mảnh nhỏ.", "Sợi tơ nhỏ mảnh mai uốn cong.", ["幼", "yòu", "ấu thơ, nhỏ bé"], ["幽", "yōu", "u tĩnh, sâu thẳm"]],
+      [53, "广", "", "yǎn", "Nghiễm", "Mái nhà rộng, nhà lớn, mở rộng", 3, 3, "Bao phía trên và bên trái, rộng rãi hơn bộ Hán 厂.", "Có thêm nét chấm trên mái.", "Mái nhà lớn rộng mở che chở bên dưới.", ["床", "chuáng", "cái giường"], ["店", "diàn", "cửa hàng, tiệm"]],
+      [54, "廴", "", "yǐn", "Dẫn", "Bước dài, đi xa, kéo dài", 3, 5, "Bao phía dưới và bên trái, thường gặp ở chữ đi/kéo dài.", "Nét mác kéo dài vươn tới.", "Bước chân sải dài đi xa.", ["建", "jiàn", "xây dựng, kiến thiết"], ["延", "yán", "kéo dài, trì hoãn"]],
+      [55, "廾", "", "gǒng", "Củng", "Chắp hai tay, nâng đỡ bằng hai tay", 3, 2, "Thường nằm ở đáy chữ, gợi hai tay cùng nâng.", "Hai nét sổ nối ngang dưới.", "Đôi tay chắp lại nâng niu vật gì đó.", ["弄", "nòng / lòng", "làm, đùa nghịch"], ["弃", "qì", "vứt bỏ, từ bỏ"]],
+      [56, "弋", "", "yì", "Dặc", "Bắn tên có dây buộc, cọc gỗ", 3, 3, "Thường nằm bên phải hoặc làm thành phần chữ.", "Gợi mũi tên/cọc có dây.", "Cây cọc hoặc mũi tên buộc dây săn bắn.", ["式", "shì", "kiểu, thức, công thức"], ["代", "dài", "thay thế, đời"]],
+      [57, "弓", "", "gōng", "Cung", "Cây cung, bắn cung, cong như cung", 3, 3, "Thường đứng bên trái, liên quan đến cung tên/uốn cong.", "Giữ nguyên dáng cánh cung căng.", "Cây cung cong sẵn sàng phóng tên.", ["强", "qiáng", "mạnh mẽ"], ["引", "yǐn", "kéo, dẫn dắt"]],
+      [58, "彑", "彐", "jì", "Kệ", "Đầu nhím, mõm thú", 3, 4, "Thường xuất hiện ở phần trên hoặc trong chữ.", "Có thể viết gọn thành 彐.", "Hình đầu thú có mõm nhô ra.", ["归", "guī", "quay về, quy về"], ["录", "lù", "ghi chép, thu âm"]],
+      [59, "彡", "", "shān", "Sam", "Lông rậm, râu tóc, hoa văn nét xiên", 3, 4, "Thường đứng bên phải, gợi lông, tóc hoặc hoa văn.", "Gồm ba nét phẩy song song.", "Ba sợi lông/tóc rậm rạp xòe đều.", ["影", "yǐng", "bóng, hình ảnh"], ["形", "xíng", "hình dạng, hình thức"]],
+      [60, "彳", "", "chì", "Sách", "Bước chân nhỏ, đi lại, đường đi", 3, 5, "Luôn đứng bên trái, chỉ hành động đi lại/di chuyển.", "Khác bộ Nhân 亻 ở chỗ có thêm nét phẩy.", "Hai bước chân nối tiếp nhau trên đường.", ["很", "hěn", "rất"], ["行", "xíng / háng", "đi, được / hàng"]],
+
+      [61, "心", "忄 / 㣺", "xīn", "Tâm", "Tim, trái tim, tâm trí, suy nghĩ", 4, 2, "Đứng dưới, bên trái (忄) hoặc dưới đáy (㣺).", "Bên trái thành đứng tâm 忄; dưới đáy thành 㣺.", "Quả tim đập nhịp nhàng biểu trưng cho cảm xúc.", ["想", "xiǎng", "nghĩ, nhớ, muốn"], ["情", "qíng", "tình cảm"]],
+      [62, "戈", "", "gē", "Qua", "Cây qua (vũ khí cổ), giáo mác", 4, 3, "Thường nằm bên phải hoặc bao chéo góc phải dưới.", "Giữ nguyên dáng vũ khí cán dài có lưỡi ngang.", "Cây giáo qua sắc bén của chiến binh cổ.", ["战", "zhàn", "chiến đấu, trận"], ["我", "wǒ", "tôi, ta"]],
+      [63, "戶", "户 / 扈", "hù", "Hộ", "Cánh cửa một cánh, hộ gia đình", 4, 3, "Thường làm bộ phận trên/trái, liên quan đến cửa/nhà.", "Giản thể viết là 户.", "Một cánh cửa gỗ mở ra lối vào nhà.", ["房", "fáng", "nhà, phòng"], ["所", "suǒ", "nơi, chỗ, sở"]],
+      [64, "手", "扌", "shǒu", "Thủ", "Tay, bàn tay, kỹ năng", 4, 2, "Đứng độc lập hoặc bên trái (扌 - thủ gảy).", "Sang bên trái thu gọn thành 扌.", "Bàn tay năm ngón linh hoạt cầm nắm.", ["打", "dǎ", "đánh, gọi (điện thoại)"], ["拿", "ná", "cầm, lấy"]],
+      [65, "支", "", "zhī", "Chi", "Cành cây, chi nhánh, chống đỡ", 4, 4, "Thường nằm ở phần dưới hoặc bên phải.", "Gồm cành nhỏ và nét phẩy/mác.", "Cành cây vươn ra từ thân chính.", ["枝", "zhī", "cành cây"], ["支", "zhī", "chi, chi nhánh"]],
+      [66, "攴", "攵", "pū", "Phốc", "Gõ nhẹ, đánh khẽ, tác động", 4, 5, "Thường nằm bên phải, biểu thị hành động tác động.", "Hầu hết ghép chữ đều dùng dạng 攵.", "Tay cầm vật nhẹ gõ khẽ lên bề mặt.", ["放", "fàng", "đặt, để, thả"], ["教", "jiāo / jiào", "dạy / tôn giáo"]],
+      [67, "文", "", "wén", "Văn", "Văn tự, chữ viết, văn hóa, hoa văn", 4, 5, "Đứng độc lập hoặc làm thành phần cấu tạo chữ.", "Giữ nguyên dáng giao thoa hài hòa.", "Hoa văn đan xen tạo nên vẻ đẹp văn chương.", ["文", "wén", "văn, văn hóa"], ["斌", "bīn", "văn võ song toàn"]],
+      [68, "斗", "", "dǒu", "Đẩu", "Cái đấu (đong gạo), chòm sao Bắc Đẩu", 4, 3, "Thường nằm bên phải hoặc làm thành phần chữ.", "Gợi dáng cái đấu có tay cầm.", "Chiếc đấu gỗ dùng để đong đo ngũ cốc.", ["科", "kē", "khoa, ngành khoa học"], ["斜", "xié", "nghiêng, xiên"]],
+      [69, "斤", "", "jīn", "Cân", "Cái rìu, đơn vị cân (nửa kg)", 4, 3, "Thường nằm bên phải hoặc làm bộ phận chữ.", "Gợi lưỡi rìu sắc bén.", "Chiếc rìu bổ củi mạnh mẽ.", ["新", "xīn", "mới"], ["断", "duàn", "đoạn, cắt đứt"]],
+      [70, "方", "", "fāng", "Phương", "Vuông, phương hướng, cách thức, phương pháp", 4, 5, "Thường đứng bên trái, liên quan đến phương hướng/phép tắc.", "Giữ nguyên nét phẩy/mác xòe ở dưới.", "Chiếc thuyền vuông hoặc kim chỉ phương hướng.", ["方", "fāng", "phương, vuông"], ["旅", "lǚ", "du lịch, lữ hành"]],
+      [71, "无", "旡", "wú", "Vô", "Không có, không", 4, 5, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Đôi khi liên quan dạng 旡.", "Không còn gì vướng bận, trống không.", ["无", "wú", "vô, không có"], ["既", "jì", "đã, vừa... vừa..."]],
+      [72, "日", "", "rì", "Nhật", "Mặt trời, ngày", 4, 1, "Đứng độc lập hoặc làm bộ phận trái/trên/trong chữ.", "Giữ nguyên hình chữ nhật có vạch ngang giữa.", "Mặt trời rực rỡ tỏa sáng ban ngày.", ["明", "míng", "sáng, ngày mai"], ["春", "chūn", "mùa xuân"]],
+      [73, "曰", "", "yuē", "Viết", "Nói rằng, rằng (thường rộng hơn bộ Nhật 日)", 4, 5, "Thường xuất hiện trong các chữ liên quan lời nói/trình bày.", "Bề ngang hơi rộng hơn 日.", "Miệng mở phát ra lời nói.", ["最", "zuì", "nhất, nhất là"], ["曲", "qū / yǔ", "cong / khúc nhạc"]],
+      [74, "月", "", "yuè", "Nguyệt", "Mặt trăng, tháng, thịt (khi biến từ 肉)", 4, 1, "Đứng độc lập hoặc làm bộ phận trái/phải.", "Cần phân biệt nghĩa trăng/tháng với nghĩa thịt (肉).", "Vầng trăng sáng dịu dàng trên bầu trời đêm.", ["月", "yuè", "trăng, tháng"], ["有", "yǒu", "có"]],
+      [75, "木", "", "mù", "Mộc", "Cây, gỗ, chất liệu gỗ", 4, 4, "Đứng độc lập hoặc bên trái/dưới/trên.", "Giữ nguyên dáng cây có tán và rễ.", "Cây xanh vươn cành lá và cắm rễ sâu.", ["树", "shù", "cây, cây cối"], ["林", "lín", "rừng, rừng cây"]],
+      [76, "欠", "", "qiàn", "Khiếm", "Thiếu, nợ, ngáp, mở miệng thở", 4, 2, "Thường nằm bên phải, liên quan đến thiếu hụt/hơi thở.", "Gợi dáng người há miệng thở/ngáp.", "Người mở miệng ngáp hoặc thiếu hụt.", ["次", "cì", "lần, thứ tự"], ["欢", "huān", "vui mừng, hoan hỷ"]],
+      [77, "止", "", "zhǐ", "Chỉ", "Dừng lại, ngăn lại, bàn chân", 4, 5, "Có thể đứng độc lập hoặc làm bộ phận trên/dưới.", "Gợi dấu chân dừng lại.", "Bàn chân dừng bước đứng yên.", ["正", "zhèng", "chính, đúng"], ["步", "bù", "bước, bước chân"]],
+      [78, "歹", "歺", "dǎi", "Đãi", "Xấu xa, ác, chết, tàn hại", 4, 5, "Thường đứng bên trái, mang sắc thái xấu/chết chóc.", "Có thể gặp dạng 歺.", "Xương tàn gợi ý điều không may hoặc tàn lụi.", ["死", "sǐ", "chết"], ["残", "cán", "tàn dư, tàn khốc"]],
+      [79, "殳", "", "shū", "Thù", "Cây gậy dài (vũ khí cổ), đánh", 4, 3, "Thường nằm bên phải của chữ.", "Gợi động tác cầm gậy đánh.", "Cây gậy dài dùng để đánh/chống đỡ.", ["段", "duàn", "đoạn, giai đoạn"], ["殿", "diàn", "cung điện, đại điện"]],
+      [80, "毋", "母", "wú", "Vô", "Chớ, đừng, không", 4, 5, "Có quan hệ hình thái gần với chữ 母 (mẹ).", "Giữ nét gạch ngang chéo qua.", "Lời răn ngăn cản chớ làm điều sai.", ["母", "mǔ", "mẹ"], ["每", "měi", "mỗi, hằng"]],
+      [81, "比", "", "bǐ", "Tỷ", "So sánh, sánh đôi, ngang bằng", 4, 5, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gồm hai hình người đặt cạnh nhau.", "Hai người đứng cạnh nhau để so sánh.", ["比", "bǐ", "so sánh, tỉ lệ"], ["毕", "bì", "kết thúc, hoàn thành"]],
+      [82, "毛", "", "máo", "Mao", "Lông, lông vũ, tơ, cỏ dại", 4, 4, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Nét uốn kéo dài ở dưới.", "Sợi lông mềm mại rủ xuống.", ["毛", "máo", "lông, đồng hào"], ["毫", "háo", "mảy may, hào"]],
+      [83, "氏", "", "shì", "Thị", "Họ, dòng họ, người (dùng sau tên)", 4, 2, "Thường đứng sau tên người hoặc làm bộ phận chữ.", "Gợi gốc rễ dòng tộc.", "Dấu hiệu nhận biết dòng họ.", ["氏", "shì", "họ, thị"], ["民", "mín", "dân, nhân dân"]],
+      [84, "气", "", "qì", "Khí", "Khí, hơi thở, không khí, khí chất", 4, 1, "Thường làm phần trên, liên quan đến hơi/khí trời.", "Các nét ngang uốn cong như làn hơi bay.", "Làn hơi bốc lên trên bầu trời.", ["气", "qì", "khí, không khí"], ["氧", "yǎng", "oxy"]],
+      [85, "水", "氵", "shuǐ", "Thủy", "Nước, chất lỏng, sông suối", 4, 1, "Đứng độc lập hoặc bên trái (氵 - chấm thủy).", "Luôn đứng bên trái dưới dạng 氵.", "Dòng nước chảy xiết (水) và ba giọt nước (氵).", ["河", "hé", "sông"], ["海", "hǎi", "biển"]],
+      [86, "火", "灬", "huǒ", "Hỏa", "Lửa, ngọn lửa, nóng", 4, 1, "Đứng độc lập, bên trái hoặc dưới đáy (灬).", "Dưới đáy thường biến thành 4 chấm lửa 灬.", "Ngọn lửa bập bùng rực cháy (火 / 灬).", ["火", "huǒ", "lửa"], ["热", "rè", "nóng"]],
+      [87, "爪", "爫", "zhuǎ", "Trảo", "Móng vuốt, vuốt thú, cào", 4, 4, "Thường ở trên (爫) hoặc làm bộ phận cấu tạo.", "Ở trên thường viết là 爫.", "Móng vuốt sắc nhọn của loài thú.", ["爬", "pá", "leo, trèo, bò"], ["爱", "ài", "yêu thương"]],
+      [88, "父", "", "fù", "Phụ", "Cha, bố, người cha", 4, 2, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gợi hình tay cầm gậy/công cụ của người cha.", "Người cha trụ cột gia đình.", ["父", "fù", "cha, bố"], ["爸", "bà", "ba, bố"]],
+      [89, "爻", "", "yáo", "Hào", "Hào (trong kinh dịch), đan chéo", 4, 5, "Gồm hai nét chéo giao nhau gợi sự biến dịch.", "Hai chữ X xếp chồng gợi biến đổi.", "Hai nét chéo đan nhau biểu trưng cho biến dịch.", ["肴", "yáo", "món ăn ngon"], ["爽", "shuǎng", "sảng khoái, mát mẻ"]],
+      [90, "爿", "丬", "pán / qiáng", "Tường / Tạng", "Nửa mảnh gỗ, cái giường, ván gỗ", 4, 3, "Thường đứng bên trái, liên quan đến ván/giường.", "Giản thể thường viết là 丬.", "Mảnh ván gỗ chẻ đôi dùng làm giường/bệ.", ["床", "chuáng", "giường"], ["墙", "qiáng", "tường, bức tường"]],
+      [91, "片", "", "piàn", "Phiến", "Mảnh, miếng, lát, tờ", 4, 3, "Thường đứng bên trái, chỉ một lát/mảnh mỏng.", "Giữ nguyên dáng miếng cắt dọc.", "Một lát cắt mỏng của gỗ hoặc vật thể.", ["片", "piàn", "mảnh, tấm, phim"], ["版", "bǎn", "bản, phiên bản"]],
+      [92, "牙", "", "yá", "Nha", "Răng, răng hàm, nanh", 4, 2, "Có thể đứng độc lập hoặc làm bộ phận cấu tạo.", "Nét móc uốn gợi chiếc răng chắc khỏe.", "Chiếc răng nanh chắc khỏe.", ["牙", "yá", "răng"], ["芽", "yá", "mầm, chồi non"]],
+      [93, "牛", "牜 / 🐄", "niú", "Ngưu", "Trâu, bò", 4, 4, "Đứng độc lập hoặc bên trái (牜).", "Bên trái thường thu gọn thành 牜.", "Đầu bò có cặp sừng vươn ra.", ["牛", "niú", "bò, trâu"], ["物", "wù", "vật, đồ vật"]],
+      [94, "犬", "犭", "quǎn", "Khuyển", "Chó, loài vật (thường chỉ thú dữ/chó)", 4, 4, "Đứng độc lập hoặc bên trái (犭 - khuyển).", "Bên trái thường thành 犭 (chó/thú).", "Con chó trung thành hoặc loài thú bốn chân.", ["狗", "gǒu", "con chó"], ["猫", "māo", "con mèo"]],
+
+      [95, "玄", "", "xuán", "Huyền", "Màu huyền (đen sẫm), huyền bí, sâu xa", 5, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi sắc đen sâu thẳm bí ẩn.", "Sắc đen huyền bí và sâu lắng.", ["玄", "xuán", "huyền bí, đen sẫm"], ["畜", "chù / xù", "gia súc / chăn nuôi"]],
+      [96, "玉", "王 / 玊", "yù", "Ngọc", "Ngọc, đá quý", 5, 3, "Thường đứng bên trái hoặc dưới (dạng 王).", "Khi ghép chữ thường viết giống 王 (thêm chấm nếu cần).", "Viên ngọc quý xâu thành chuỗi.", ["玉", "yù", "ngọc"], ["玩", "wán", "chơi, đùa"]],
+      [97, "瓜", "", "guā", "Qua", "Dưa, các loại quả dây leo (dưa hấu, bí...)", 5, 4, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi dây leo và quả dưa treo.", "Quả dưa tròn treo trên dây leo.", ["瓜", "guā", "dưa, quả dưa"], ["西瓜", "xīguā", "dưa hấu"]],
+      [98, "瓦", "", "wǎ", "Ngõa", "Ngói, đồ gốm, đất nung", 5, 3, "Thường đứng bên phải hoặc dưới, liên quan ngói/gốm.", "Giữ nét móc cong ở chân.", "Viên ngói lợp mái nhà làm từ đất nung.", ["瓦", "wǎ", "ngói, oát (W)"], ["瓶", "píng", "bình, lọ"]],
+      [99, "甘", "", "gān", "Cam", "Ngọt, cam thảo, vui lòng", 5, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Nét ngang nằm giữa miệng gợi vị ngọt.", "Vị ngọt dịu lưu lại nơi đầu lưỡi.", ["甜", "tián", "ngọt"], ["甘", "gān", "ngọt, cam chịu"]],
+      [100, "生", "", "shēng", "Sinh", "Sinh ra, sống, tươi sống, học sinh", 5, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gợi mầm cây mọc trên mặt đất.", "Cây non vươn lên tràn đầy sức sống.", ["生", "shēng", "sinh, sống"], ["星", "xīng", "ngôi sao"]],
+      [101, "用", "", "yòng", "Dụng", "Dùng, sử dụng, công dụng", 5, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Giữ nguyên khung và nét sổ xuyên tâm.", "Vật dụng được đưa vào sử dụng.", ["用", "yòng", "dùng, sử dụng"], ["甩", "shuǎi", "vung, quăng"]],
+      [102, "田", "", "tián", "Điền", "Ruộng, đồng ruộng, đất canh tác", 5, 1, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Ô vuông chia bốn thửa ruộng đều đặn.", "Thửa ruộng chia ô bờ vùng quê.", ["田", "tián", "ruộng, đồng ruộng"], ["男", "nán", "con trai, nam"]],
+      [103, "疋", "匹", "pǐ", "Thất / Sơ", "Cuộn vải, tấm vải, đơn vị đo vải", 5, 3, "Thường xuất hiện trong cấu tạo chữ cổ.", "Liên quan đến chữ 匹.", "Tấm vải cuộn gọn gàng.", ["疏", "shū", "thưa thớt, sơ sài"], ["疑", "yí", "nghi ngờ"]],
+      [104, "疒", "", "nè / bìng", "Nạch", "Bệnh tật, ốm đau", 5, 2, "Bao trên và trái, liên quan bệnh tật/sức khỏe.", "Dễ nhận biết nhờ nét phẩy dài bên trái.", "Người ốm nằm tựa trên giường bệnh.", ["病", "bìng", "bệnh, ốm"], ["痛", "tòng", "đau, đau đớn"]],
+      [105, "癶", "", "bō", "Bát", "Hai chân dang ra, bước đi ngược hướng", 5, 5, "Thường nằm ở phần trên của chữ.", "Gợi hai chân bước sang hai phía.", "Hai bàn chân bước tách sang hai bên.", ["登", "dēng", "leo, trèo, đăng"], ["发", "fā", "phát, gửi, tóc"]],
+      [106, "白", "", "bái", "Bạch", "Trắng, màu trắng, rõ ràng, uổng công", 5, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Giống bộ Nhật 日 có thêm nét phẩy trên.", "Ánh sáng trắng tinh khôi buổi bình minh.", ["白", "bái", "trắng, màu trắng"], ["百", "bǎi", "trăm, số 100"]],
+      [107, "皮", "", "pí", "Bì", "Da, vỏ, bìa, bề mặt", 5, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi lớp da bọc bên ngoài.", "Lớp da/vỏ bao bọc bên ngoài.", ["皮", "pí", "da, vỏ"], ["波", "bō", "sóng, làn sóng"]],
+      [108, "皿", "", "mǐn", "Mãnh", "Bát đĩa, đồ đựng bằng đất/sứ", 5, 3, "Thường nằm ở đáy chữ, liên quan đồ đựng.", "Đáy ngang có các nét sổ chia bên trong.", "Chiếc đĩa/chậu đựng thức ăn.", ["盘", "pán", "cái đĩa, mâm"], ["盒", "hé", "cái hộp"]],
+      [109, "目", "", "mù", "Mục", "Mắt, con mắt, mục tiêu, mục lục", 5, 2, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Hình chữ nhật dựng đứng có hai vạch bên trong.", "Con mắt tinh anh quan sát xung quanh.", ["看", "kàn", "nhìn, xem"], ["眼", "yǎn", "mắt, con mắt"]],
+      [110, "矛", "", "máo", "Mâu", "Cây mâu, ngọn giáo dài", 5, 3, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi đầu giáo nhọn có cán dài.", "Ngọn giáo mâu nhọn hoắt.", ["矛", "máo", "mâu, giáo mác"], ["柔", "róu", "mềm mại, dịu dàng"]],
+      [111, "矢", "", "shǐ", "Thỉ", "Mũi tên, thẳng như tên", 5, 3, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi mũi tên bay thẳng.", "Mũi tên nhọn lao thẳng về phía trước.", ["知", "zhī", "biết, tri thức"], ["短", "duǎn", "ngắn"]],
+      [112, "石", "", "shí", "Thạch", "Đá, hòn đá, tảng đá", 5, 1, "Đứng độc lập hoặc bên trái, liên quan đá/khoáng sản.", "Gồm bộ Khẩu 口 nằm dưới vách đá.", "Hòn đá cứng rắn nằm dưới vách núi.", ["石", "shí", "đá, hòn đá"], ["硬", "yìng", "cứng, cứng rắn"]],
+      [113, "示", "礻", "shì", "Thị", "Chỉ thị, bày ra, thần linh, tế lễ", 5, 5, "Đứng trái (礻 - thị thần) hoặc dưới (示).", "Bên trái thường thành 礻.", "Bàn thờ cúng tế cổ xưa.", ["社", "shè", "xã, hội, công ty"], ["祝", "zhù", "chúc, chúc mừng"]],
+      [114, "禸", "", "róu", "Nhựu", "Dấu chân thú, bước chân dã thú", 5, 4, "Thường xuất hiện trong cấu tạo chữ cổ.", "Gợi dấu chân thú in trên đất.", "Dấu chân của loài thú để lại.", ["禹", "yǔ", "Vũ (tên người/cổ)"], ["禽", "qín", "gia cầm, chim thú"]],
+      [115, "禾", "", "hé", "Hòa", "Lúa, cây lúa, ngũ cốc", 5, 4, "Thường đứng bên trái, liên quan lúa/ngũ cốc.", "Giống bộ Mộc 木 có thêm nét phẩy trên.", "Bông lúa trĩu hạt cúi đầu.", ["稻", "dào", "lúa, thóc"], ["秋", "qiū", "mùa thu"]],
+      [116, "穴", "", "xué", "Huyệt", "Hang động, lỗ hổng, huyệt đạo", 5, 1, "Thường nằm ở phần trên, bao trùm phía dưới.", "Gồm bộ Miên 宀 kết hợp nét phẩy/mác.", "Hang đá sâu trong lòng núi.", ["空", "kōng", "trống, bầu trời"], ["穿", "chuān", "mặc, xuyên qua"]],
+      [117, "立", "", "lì", "Lập", "Đứng, dựng lên, thành lập", 5, 5, "Đứng độc lập hoặc làm bộ phận trên/trái.", "Gồm bộ Lập đứng vững chãi trên nền.", "Người đứng thẳng hiên ngang.", ["站", "zhàn", "đứng, trạm"], ["立", "lì", "lập, đứng"]],
+
+      [118, "竹", "⺮", "zhú", "Trúc", "Tre, trúc, cây tre", 6, 4, "Thường nằm ở trên cùng, viết gọn thành ⺮.", "Khi làm bộ thủ ở trên thường viết là ⺮.", "Hai cụm lá tre rủ xanh mát.", ["竹", "zhú", "tre, trúc"], ["笑", "xiào", "cười, mỉm cười"]],
+      [119, "米", "", "mǐ", "Mễ", "Gạo, hạt gạo, mét", 6, 4, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Các chấm xung quanh gợi hạt gạo bung nở.", "Những hạt gạo trắng ngần.", ["米", "mǐ", "gạo, mét"], ["粮", "liáng", "lương thực"]],
+      [120, "糸", "纟", "mì", "Mịch", "Sợi tơ, tơ lụa, dây buộc", 6, 3, "Thường đứng bên trái, giản thể viết là 纟.", "Giản thể bên trái thành 纟 rất phổ biến.", "Sợi tơ mảnh dệt nên lụa mềm.", ["红", "hóng", "đỏ, màu đỏ"], ["绿", "lǜ", "xanh lá cây"]],
+      [121, "缶", "", "fǒu", "Phẫu", "Đồ sành, bình gốm bụng phình", 6, 3, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi chiếc bình gốm cổ.", "Chiếc bình gốm đựng rượu/nước.", ["缸", "gāng", "cái vại, bể"], ["缺", "quē", "thiếu, khuyết"]],
+      [122, "网", "罒 / 罓 / ⺲", "wǎng", "Võng", "Lưới, mạng lưới", 6, 3, "Thường nằm trên cùng, thu gọn thành 罒 hoặc ⺲.", "Khi nằm trên thường viết dạng khung 罒.", "Mắt lưới đan xen giăng bắt.", ["网", "wǎng", "mạng, lưới"], ["罗", "luó", "la, lưới mỏng"]],
+      [123, "羊", "⺶ / 𦍌", "yáng", "Dương", "Dê, cừu, loài dê cừu", 6, 4, "Đứng độc lập hoặc làm phần trên/trái.", "Ở trên đôi khi lược nét dưới thành ⺶.", "Con dê có sừng cong và bộ lông mềm.", ["羊", "yáng", "dê, cừu"], ["美", "měi", "đẹp, mỹ lệ"]],
+      [124, "羽", "", "yǔ", "Vũ", "Lông vũ, cánh chim, lông chim", 6, 4, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gồm hai phần gợi đôi cánh lông vũ.", "Đôi cánh lông vũ nhẹ nhàng bay lượn.", ["羽", "yǔ", "lông vũ, cánh"], ["习", "xí", "tập, ôn tập"]],
+      [125, "老", "耂", "lǎo", "Lão", "Già, lớn tuổi, lão luyện, lâu năm", 6, 2, "Thường nằm trên, khi ghép chữ thường viết là 耂.", "Phần trên khi ghép chữ thu gọn thành 耂.", "Người cao tuổi chống gậy bước đi.", ["老", "lǎo", "già, cũ"], ["考", "kǎo", "thi, kiểm tra"]],
+      [126, "而", "", "ér", "Nhi", "Mà, còn, râu quai nón", 6, 5, "Đứng độc lập hoặc làm liên từ nối ý.", "Gợi râu hoặc nét nối tiếp.", "Từ nối liên kết hai ý tự nhiên.", ["而", "ér", "mà, và"], ["耐", "nài", "chịu đựng, kiên nhẫn"]],
+      [127, "耒", "", "lěi", "Lỗi", "Cái cày, nông cụ cày đất", 6, 3, "Thường đứng bên trái, liên quan cày cấy.", "Gợi lưỡi cày xới đất.", "Chiếc cày dùng trong canh tác nông nghiệp.", ["耕", "gēng", "cày cấy, canh tác"], ["耗", "hào", "tiêu hao, hao phí"]],
+      [128, "耳", "", "ěr", "Nhĩ", "Tai, lỗ tai, vật giống cái tai", 6, 2, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Giữ nguyên dáng vành tai.", "Đôi tai lắng nghe âm thanh.", ["耳", "ěr", "tai"], ["听", "tīng", "nghe"]],
+      [129, "聿", "", "yù", "Duật", "Cây bút lông, viết", 6, 3, "Thường nằm dưới hoặc làm thành phần chữ.", "Gợi cây bút lông cầm tay.", "Cây bút lông chấm mực viết chữ.", ["律", "lǜ", "luật, quy luật"], ["书", "shū", "sách"]],
+      [130, "肉", "月", "ròu", "Nhục", "Thịt, cơ thể, phần thịt", 6, 2, "Đứng độc lập hoặc biến thành 月 khi ghép chữ.", "Khi đứng bên trái/trong chữ thường viết như 月.", "Miếng thịt tươi đỏ.", ["肉", "ròu", "thịt"], ["肥", "féi", "mập, béo, màu mỡ"]],
+      [131, "臣", "", "chén", "Thần", "Bề tôi, quan lại, thần dân", 6, 2, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi dáng cúi mình kính cẩn.", "Vị quan cúi mình trước triều đình.", ["臣", "chén", "bề tôi, thần"], ["卧", "wò", "nằm, nghỉ"]],
+      [132, "自", "", "zì", "Tự", "Tự mình, bản thân, từ", 6, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gợi hình chiếc mũi chỉ bản thân.", "Tự chính mình làm hoặc bắt đầu.", ["自", "zì", "tự, từ"], ["自然", "zìrán", "tự nhiên"]],
+      [133, "至", "", "zhì", "Chí", "Đến, tới, cực kỳ, chí", 6, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi mũi tên bay tới đích trên mặt đất.", "Đến nơi, chạm tới mục tiêu.", ["至", "zhì", "đến, tới, chí"], ["到", "dào", "đến, tới"]],
+      [134, "臼", "", "jiù", "Cữu", "Cái cối giã gạo, hốc lõm", 6, 3, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi chiếc cối lõm ở giữa.", "Chiếc cối giã gạo truyền thống.", ["舅", "jiù", "cậu (anh/em trai mẹ)"], ["旧", "jiù", "cũ, xưa"]],
+      [135, "舌", "", "shé", "Thiệt", "Lưỡi, cái lưỡi", 6, 2, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gồm bộ Thiên 千 trên bộ Khẩu 口.", "Chiếc lưỡi nằm trong khoang miệng.", ["舌", "shé", "lưỡi"], ["甜", "tián", "ngọt"]],
+      [136, "舛", "", "chuǎn", "Suyễn", "Trái ngược, sai lầm, hai chân ngược nhau", 6, 5, "Thường xuất hiện trong các chữ mang nghĩa đối lập/sai lệch.", "Gợi hai bước chân ngược chiều.", "Hai bước chân đi ngược chiều nhau.", ["舞", "wǔ", "múa, nhảy múa"], ["舜", "shùn", "Thuấn"]],
+      [137, "舟", "", "zhōu", "Chu", "Con thuyền, tàu thuyền", 6, 3, "Thường đứng bên trái, liên quan thuyền bè.", "Giữ nguyên dáng con thuyền có vạch giữa.", "Con thuyền lướt sóng trên mặt nước.", ["船", "chuán", "thuyền, tàu"], ["航", "háng", "hàng hải, bay"]],
+      [138, "艮", "", "gèn", "Cấn", "Dừng lại, cứng rắn, quẻ Cấn", 6, 5, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi sự dừng lại vững chắc.", "Dừng chân kiên định như núi.", ["很", "hěn", "rất"], ["根", "gēn", "gốc, rễ"]],
+      [139, "色", "", "sè", "Sắc", "Màu sắc, sắc mặt, vẻ", 6, 5, "Đứng độc lập hoặc làm bộ phận cấu tạo.", "Gợi sắc thái biểu lộ trên gương mặt.", "Sắc màu tươi tắn rực rỡ.", ["色", "sè", "màu sắc"], ["颜色", "yánsè", "màu sắc"]],
+      [140, "艸", "艹", "cǎo", "Thảo", "Cỏ, cây cỏ, thực vật", 6, 4, "Luôn nằm trên cùng và thu gọn thành 艹 (thảo đầu).", "Ghép chữ hầu hết dùng dạng 艹.", "Hai cụm cỏ xanh mọc um tùm.", ["花", "huā", "hoa"], ["草", "cǎo", "cỏ"]],
+      [141, "虍", "", "hū", "Hô", "Vằn vện của hổ, con hổ", 6, 4, "Bao trên và trái, gợi dáng con hổ oai vệ.", "Dễ nhận ra nhờ nét sổ ngoằn ngoèo xuống.", "Vằn hổ oai nghiêm dũng mãnh.", ["虎", "hǔ", "con hổ"], ["虚", "xū", "hư, trống rỗng, khiêm tốn"]],
+      [142, "虫", "", "chóng", "Trùng", "Sâu bọ, côn trùng, động vật nhỏ", 6, 4, "Đứng độc lập hoặc bên trái, chỉ côn trùng/bò sát.", "Giữ nguyên dáng loài côn trùng nhỏ.", "Con sâu/côn trùng nhỏ bé.", ["虫", "chóng", "sâu, côn trùng"], ["蜜", "mì", "mật (ong)"]],
+      [143, "血", "", "xuè / xiě", "Huyết", "Máu, huyết, huyết thống", 6, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm giọt máu nhỏ trên chiếc bát.", "Giọt máu đỏ mang sự sống.", ["血", "xuè", "máu, huyết"], ["血管", "xuèguǎn", "mạch máu"]],
+      [144, "行", "", "xíng / háng", "Hành", "Đi, làm, hành động, hàng", 6, 5, "Có thể bao hai bên chữ khác hoặc đứng độc lập.", "Thường tách hai nửa kẹp chữ khác vào giữa.", "Con đường giao thông dẫn lối đi lại.", ["行", "xíng / háng", "đi / hàng"], ["街", "jiē", "đường phố"]],
+      [145, "衣", "衤", "yī", "Y", "Áo, y phục, quần áo", 6, 3, "Đứng độc lập hoặc bên trái (衤 - y phục).", "Bên trái có thêm 1 chấm so với 礻.", "Chiếc áo mặc giữ ấm cơ thể.", ["衣", "yī", "áo, y phục"], ["被", "bèi", "chăn, bị"]],
+      [146, "襾", "西 / 覀", "yà", "Á", "Che phủ, úp lên trên", 6, 3, "Thường nằm ở phần trên của chữ.", "Thường gặp dưới dạng 覀 ở trên.", "Tấm vải/khung phủ kín phía trên.", ["要", "yào", "muốn, cần, quan trọng"], ["覆", "fù", "bao phủ, lật úp"]],
+
+      [147, "見", "见", "jiàn", "Kiến", "Nhìn thấy, gặp gỡ, quan điểm", 7, 2, "Đứng độc lập hoặc bên phải, giản thể viết là 见.", "Giản thể 见 gồm bộ Mục 目 và bộ Nhi 儿.", "Con mắt mở to nhìn thấy mọi vật.", ["见", "jiàn", "thấy, gặp"], ["看", "kàn", "nhìn, xem"]],
+      [148, "角", "", "jiǎo / jué", "Giác", "Sừng, góc, vai diễn", 7, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi chiếc sừng nhọn của loài thú.", "Chiếc sừng cứng nhọn trên đầu thú.", ["角", "jiǎo", "góc, sừng, hào"], ["角度", "jiǎodù", "góc độ"]],
+      [149, "言", "訁", "yán", "Ngôn", "Lời nói, ngôn ngữ, nói", 7, 5, "Đứng độc lập hoặc bên trái, giản thể viết là 讠.", "Giản thể bên trái thành 讠.", "Lời nói phát ra mang ý nghĩa giao tiếp.", ["说", "shuō", "nói"], ["话", "huà", "lời nói, tiếng"]],
+      [150, "谷", "", "gǔ", "Cốc", "Thung lũng, khe núi", 7, 1, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi khe nước chảy giữa hai vách núi.", "Thung lũng xanh mát nằm giữa núi.", ["谷", "gǔ", "thung lũng"], ["山谷", "shāngǔ", "thung lũng núi"]],
+      [151, "豆", "", "dòu", "Đậu", "Đậu, hạt đậu, đồ đựng lễ", 7, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi chiếc bát chân cao đựng đậu.", "Hạt đậu bổ dưỡng.", ["豆", "dòu", "đậu"], ["土豆", "tǔdòu", "khoai tây"]],
+      [152, "豕", "", "shǐ", "Thỉ", "Con lợn, heo", 7, 4, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi dáng con lợn mập mạp có đuôi.", "Con lợn trong nông trại.", ["家", "jiā", "nhà (mái nhà 宀 có lợn 豕)"], ["猪", "zhū", "lợn, heo"]],
+      [153, "豸", "", "zhì", "Trãi", "Loài thú không chân dài/thú dữ", 7, 4, "Thường đứng bên phải, gợi dáng loài thú.", "Gợi thân dài và đuôi của thú.", "Loài thú rừng có thân dài linh hoạt.", ["猫", "māo", "mèo"], ["豹", "bào", "con báo"]],
+      [154, "貝", "贝", "bèi", "Bối", "Vỏ sò, tiền cổ, của cải", 7, 3, "Đứng độc lập hoặc bên dưới, giản thể viết là 贝.", "Xưa dùng vỏ sò làm tiền nên liên quan tiền bạc.", "Vỏ sò quý giá dùng làm tiền cổ.", ["买", "mǎi", "mua"], ["贵", "guì", "đắt, quý giá"]],
+      [155, "赤", "", "chì", "Xích", "Màu đỏ tươi, đỏ rực, trần trụi", 7, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi sắc đỏ rực rỡ như lửa.", "Sắc đỏ rực rỡ nổi bật.", ["赤", "chì", "đỏ tươi, xích"], ["赤道", "chìdào", "xích đạo"]],
+      [156, "走", "", "zǒu", "Tẩu", "Đi, bước đi, chạy (trong tiếng Trung hiện đại)", 7, 5, "Đứng độc lập hoặc bao dưới/trái.", "Gồm bộ Thổ 土 trên bộ chân bước.", "Người bước đi nhanh nhẹn trên đường.", ["走", "zǒu", "đi"], ["起", "qǐ", "đứng dậy, bắt đầu"]],
+      [157, "足", "𧾷", "zú", "Túc", "Chân, bàn chân, đủ, đầy đủ", 7, 2, "Đứng độc lập hoặc bên trái (𧾷).", "Bên trái thường thu gọn thành 𧾷.", "Bàn chân vững vàng nâng đỡ cơ thể.", ["跑", "pǎo", "chạy"], ["跳", "tiào", "nhảy"]],
+      [158, "身", "", "shēn", "Thân", "Thân thể, cơ thể, bản thân", 7, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi đường cong cơ thể người.", "Cơ thể con người.", ["身", "shēn", "thân, cơ thể"], ["身体", "shēntǐ", "cơ thể, sức khỏe"]],
+      [159, "車", "车", "chē", "Xa", "Xe, xe cộ", 7, 3, "Đứng độc lập hoặc bên trái, giản thể viết là 车.", "Nhìn từ trên xuống như cỗ xe có trục/bánh.", "Chiếc xe lăn bánh trên đường.", ["车", "chē", "xe"], ["火车", "huǒchē", "xe lửa, tàu hỏa"]],
+      [160, "辛", "", "xīn", "Tân", "Cay, vất vả, cực nhọc, thiên can Tân", 7, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi vị cay nồng hoặc nỗi vất vả.", "Vị cay nồng hoặc sự cần cù vượt khó.", ["辛", "xīn", "cay, vất vả, tân"], ["辛苦", "xīnkǔ", "vất vả, cực nhọc"]],
+      [161, "辰", "", "chén", "Thần", "Thì Thìn, buổi sáng sớm, thiên thể", 7, 1, "Đứng độc lập hoặc làm bộ phận chữ.", "Liên quan thời khắc buổi sáng/thiên văn.", "Thời khắc buổi sáng sớm tươi mới.", ["晨", "chén", "buổi sáng sớm"], ["农", "nóng", "nông, nông nghiệp"]],
+      [162, "辵", "辶", "chuò", "Sước", "Đi chợt dừng, di chuyển trên đường", 7, 5, "Luôn nằm dưới và bên trái, viết gọn thành 辶.", "Ghép chữ hầu hết dùng dạng đi bộ 辶.", "Bước chân đi qua lại trên con đường.", ["这", "zhè", "này, đây"], ["还", "hái / huán", "vẫn, còn / trả"]],
+      [163, "邑", "阝(phải)", "yì", "Ấp", "Thành ấp, vùng đất, địa danh", 7, 3, "Đứng bên phải thường viết gọn thành 阝.", "Lưu ý: 阝 ở bên PHẢI liên quan vùng đất/thành ấp.", "Khu dân cư, thành ấp tập trung.", ["都", "dōu / dū", "đều / đô thị"], ["那", "nà", "kia, đó"]],
+      [164, "酉", "", "yǒu", "Dậu", "Rượu, bình rượu, địa chi Dậu", 7, 3, "Thường đứng bên trái, liên quan rượu/lên men.", "Gợi chiếc vò ủ rượu.", "Chiếc vò ủ rượu lên men.", ["酒", "jiǔ", "rượu"], ["醒", "xǐng", "tỉnh giấc, tỉnh rượu"]],
+      [165, "釆", "", "biàn", "Biện", "Phân biệt, chọn lọc, dấu chân thú", 7, 5, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi việc phân loại rõ ràng.", "Phân biệt, lựa chọn kỹ lưỡng.", ["释", "shì", "giải thích, buông bỏ"], ["番", "fān / pān", "lần, lượt"]],
+      [166, "里", "", "lǐ", "Lý", "Dặm (đơn vị đo), xóm làng, bên trong", 7, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm bộ Điền 田 trên bộ Thổ 土.", "Xóm làng hoặc khoảng cách một dặm đường.", ["里", "lǐ", "lý, trong"], ["野", "yě", "hoang dã, dã ngoại"]],
+
+      [167, "金", "钅", "jīn", "Kim", "Vàng, kim loại, tiền bạc", 8, 3, "Đứng độc lập hoặc bên trái, giản thể viết là 钅.", "Giản thể bên trái thành 钅 rất phổ biến.", "Kim loại vàng óng ánh giá trị.", ["金", "jīn", "vàng, kim loại"], ["银", "yín", "bạc, ngân hàng"]],
+      [168, "長", "长", "cháng / zhǎng", "Trường", "Dài, trưởng thành, lớn lên", 8, 5, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 长.", "Giản thể 长 gọn nét hơn.", "Kéo dài ra hoặc lớn lên theo thời gian.", ["长", "cháng / zhǎng", "dài / trưởng"], ["长大", "zhǎngdà", "lớn lên"]],
+      [169, "門", "门", "mén", "Môn", "Cửa, cổng, cánh cửa hai cánh", 8, 3, "Bao quanh trên và hai bên, giản thể viết là 门.", "Giản thể 门 gợi hai cánh cửa mở.", "Hai cánh cửa mở ra lối vào nhà.", ["门", "mén", "cửa, môn"], ["问", "wèn", "hỏi"]],
+      [170, "阜", "阝(trái)", "fù", "Phụ", "Đồi đất, gò đất cao", 8, 1, "Đứng bên trái thường thu gọn thành 阝.", "Lưu ý: 阝 ở bên TRÁI liên quan đồi núi/địa hình.", "Gò đồi đất nhô cao giữa đồng.", ["院", "yuàn", "viện, sân"], ["阳", "yáng", "dương, mặt trời"]],
+      [171, "隶", "", "lì", "Lệ", "Bắt kịp, theo kịp, thuộc về", 8, 5, "Thường xuất hiện trong cấu tạo chữ cổ.", "Gợi bàn tay bắt kịp phía sau.", "Theo sát, bắt kịp bước tiến.", ["隶", "lì", "thuộc về, lệ"], ["隶书", "lìshū", "chữ Lệ"]],
+      [172, "隹", "", "zhuī", "Chuy", "Chim đuôi ngắn, loài chim nhỏ", 8, 4, "Thường đứng bên phải, chỉ loài chim.", "Gợi hình dáng con chim nhỏ gọn.", "Con chim nhỏ có chiếc đuôi ngắn.", ["难", "nán", "khó, nan giải"], ["准", "zhǔn", "chuẩn, cho phép"]],
+      [173, "雨", "⻗", "yǔ", "Vũ", "Mưa, cơn mưa, thời tiết mưa", 8, 1, "Thường nằm trên cùng, viết gọn thành ⻗.", "Khi nằm trên thường thu gọn thành ⻗.", "Mây đen và những hạt mưa rơi xuống.", ["雨", "yǔ", "mưa"], ["雪", "xuě", "tuyết"]],
+      [174, "青", "靑", "qīng", "Thanh", "Màu xanh (xanh lá / xanh lam), non trẻ", 8, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi sắc xanh tươi non của cây/trời.", "Màu xanh tươi mát của thiên nhiên.", ["青", "qīng", "xanh, trẻ"], ["青春", "qīngchūn", "tuổi thanh xuân"]],
+      [175, "非", "", "fēi", "Phi", "Không phải, sai, phi (phủ định)", 8, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm hai cánh đối lập nhau.", "Không đúng, trái ngược hoặc phủ định.", ["非", "fēi", "không phải, phi"], ["非常", "fēicháng", "vô cùng, phi thường"]],
+
+      [176, "面", "", "miàn", "Diện", "Mặt, bề mặt, mì sợi", 9, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi khuôn mặt và các nét trên mặt.", "Gương mặt hoặc bề mặt vật thể.", ["面", "miàn", "mặt, mì"], ["面包", "miànbāo", "bánh mì"]],
+      [177, "革", "", "gé", "Cách", "Da thú đã thuộc, đổi mới, cách mạng", 9, 3, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi tấm da được chế tác đổi mới.", "Tấm da thuộc bền chắc.", ["革", "gé", "da thuộc, cách"], ["革命", "gémìng", "cách mạng"]],
+      [178, "韋", "韦", "wéi", "Vi", "Da mềm, bao quanh, giản thể viết là 韦", 9, 3, "Giản thể viết là 韦, thường làm bộ phận chữ.", "Giản thể 韦 gọn gàng hơn.", "Tấm da mềm dùng buộc/bao bọc.", ["伟", "wěi", "vĩ đại"], ["围", "wéi", "bao vây, xung quanh"]],
+      [179, "韭", "", "jiǔ", "Cửu", "Cây hẹ, rau hẹ", 9, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi những lá hẹ mọc thẳng hàng.", "Khóm rau hẹ xanh tươi.", ["韭菜", "jiǔcài", "rau hẹ"], ["韭", "jiǔ", "hẹ"]],
+      [180, "音", "", "yīn", "Âm", "Âm thanh, tiếng, âm nhạc", 9, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm bộ Lập 立 trên bộ Nhật 日.", "Âm vang vang lên rõ ràng.", ["音", "yīn", "âm, âm thanh"], ["音乐", "yīnyuè", "âm nhạc"]],
+      [181, "頁", "页", "yè", "Hiệt", "Trang giấy, đầu, giản thể viết là 页", 9, 3, "Giản thể viết là 页, thường nằm bên phải.", "Giản thể 页 phổ biến trong từ vựng hiện đại.", "Trang sách hoặc phần đầu.", ["页", "yè", "trang (sách)"], ["题", "tí", "đề bài, câu hỏi"]],
+      [182, "風", "风", "fēng", "Phong", "Gió, cơn gió, phong cách", 9, 1, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 风.", "Giản thể 风 đơn giản, dễ nhớ.", "Làn gió thổi mát lành.", ["风", "fēng", "gió"], ["风景", "fēngjǐng", "phong cảnh"]],
+      [183, "飛", "飞", "fēi", "Phi", "Bay, bay lượn, giản thể viết là 飞", 9, 5, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 飞.", "Giản thể 飞 gợi dáng cánh bay vút.", "Bay cao trên bầu trời.", ["飞", "fēi", "bay"], ["飞机", "fēijī", "máy bay"]],
+      [184, "食", "飠 / 饣", "shí", "Thực", "Ăn, thức ăn, lương thực", 9, 3, "Đứng độc lập hoặc bên trái, giản thể viết là 饣.", "Giản thể bên trái thành 饣.", "Bữa ăn và món ăn ngon.", ["饭", "fàn", "cơm, bữa ăn"], ["饿", "è", "đói"]],
+      [185, "首", "", "shǒu", "Thủ", "Đầu, đứng đầu, bài (thơ/nhạc)", 9, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi phần đầu và tóc.", "Phần đầu hoặc vị trí đứng đầu.", ["首", "shǒu", "đầu, thủ"], ["首先", "shǒuxiān", "trước tiên, đầu tiên"]],
+      [186, "香", "", "xiāng", "Hương", "Thơm, hương thơm, mùi thơm", 9, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm bộ Hòa 禾 (lúa) trên bộ Nhật 日 (nắng).", "Hương thơm lúa chín dưới nắng.", ["香", "xiāng", "thơm, hương"], ["香水", "xiāngshuǐ", "nước hoa"]],
+
+      [187, "馬", "马", "mǎ", "Mã", "Ngựa, con ngựa", 10, 4, "Đứng độc lập hoặc bên trái, giản thể viết là 马.", "Giản thể 马 gợi dáng ngựa phi.", "Con ngựa phi nước đại.", ["马", "mǎ", "ngựa"], ["马上", "mǎshàng", "ngay lập tức"]],
+      [188, "骨", "", "gǔ", "Cốt", "Xương, xương cốt, cốt cách", 10, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi khung xương vững chắc.", "Bộ xương nâng đỡ cơ thể.", ["骨", "gǔ", "xương, cốt"], ["骨头", "gǔtou", "xương"]],
+      [189, "高", "", "gāo", "Cao", "Cao, chiều cao, cao cấp", 10, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi tòa tháp/nhà cao tầng.", "Chiều cao vươn lên cao.", ["高", "gāo", "cao"], ["高兴", "gāoxìng", "vui vẻ, vui mừng"]],
+      [190, "髟", "", "biāo", "Tiêu", "Tóc dài, râu tóc rủ xuống", 10, 2, "Thường nằm ở trên cùng, liên quan tóc/râu.", "Gợi mái tóc dài xõa.", "Mái tóc dài mượt mà.", ["鬓", "bìn", "tóc mai"], ["髯", "rán", "râu quai nón"]],
+      [191, "鬥", "斗", "dòu", "Đấu", "Đấu, tranh đấu, đánh nhau", 10, 5, "Giản thể trùng với 斗, mang nghĩa đấu/tranh.", "Gợi hai người đối mặt tranh đấu.", "So tài, tranh đấu.", ["战斗", "zhàndòu", "chiến đấu"], ["决斗", "juédòu", "quyết đấu"]],
+      [192, "鬯", "", "chàng", "Sưởng", "Rượu thơm tế lễ", 10, 3, "Thường xuất hiện trong văn cổ.", "Gợi bình đựng rượu thơm.", "Rượu thơm dùng trong nghi lễ xưa.", ["鬯", "chàng", "rượu thơm tế lễ"], ["郁", "yù", "um tùm, uất"]],
+      [193, "鬲", "", "lì", "Cách", "Cái vạc ba chân, nồi đồng cổ", 10, 3, "Có thể đứng độc lập hoặc làm bộ phận chữ.", "Gợi chiếc vạc có chân.", "Chiếc vạc nấu ăn thời cổ.", ["融", "róng", "hòa tan, dung hợp"], ["鬲", "lì", "vạc ba chân"]],
+      [194, "鬼", "", "guǐ", "Quỷ", "Ma, quỷ, tinh quái", 10, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi hình ảnh kỳ bí dân gian.", "Hình tượng ma quỷ hoặc tinh nghịch.", ["鬼", "guǐ", "ma, quỷ"], ["魔鬼", "móguǐ", "ác quỷ"]],
+
+      [195, "魚", "鱼", "yú", "Ngư", "Cá, loài cá", 11, 4, "Đứng độc lập hoặc bên trái, giản thể viết là 鱼.", "Giản thể 鱼 gồm đầu, thân và đuôi cá.", "Con cá bơi lội dưới nước.", ["鱼", "yú", "cá"], ["金鱼", "jīnyú", "cá vàng"]],
+      [196, "鳥", "鸟", "niǎo", "Điểu", "Chim, con chim", 11, 4, "Đứng độc lập hoặc bên phải, giản thể viết là 鸟.", "Giản thể 鸟 gợi dáng chim nhỏ.", "Con chim cất cánh bay.", ["鸟", "niǎo", "chim"], ["小鸟", "xiǎoniǎo", "chim nhỏ"]],
+      [197, "鹵", "卤", "lǔ", "Lỗ", "Đất mặn, muối mặn, kho mặn", 11, 1, "Giản thể viết là 卤, liên quan muối/mặn.", "Gợi hạt muối kết tinh.", "Vị mặn hoặc muối.", ["卤", "lǔ", "mặn, muối"], ["卤味", "lǔwèi", "món kho mặn"]],
+      [198, "鹿", "", "lù", "Lộc", "Con hươu, nai", 11, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi đầu hươu có gạc cành.", "Con hươu nhanh nhẹn trong rừng.", ["鹿", "lù", "hươu, nai"], ["长颈鹿", "chángjǐnglù", "hươu cao cổ"]],
+      [199, "麥", "麦", "mài", "Mạch", "Lúa mì, lúa mạch", 11, 4, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 麦.", "Giản thể 麦 gợi cây lúa mạch.", "Bông lúa mì vàng óng.", ["麦", "mài", "lúa mạch, lúa mì"], ["小麦", "xiǎomài", "lúa mì"]],
+      [200, "麻", "", "má / mā", "Ma", "Cây gai, cây đay, tê dại, vừng/mè", 11, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi sợi gai/đay hoặc cảm giác tê.", "Cây gai sợi dệt vải thời xưa.", ["麻", "má", "gai, tê, mè"], ["麻烦", "máfan", "phiền phức"]],
+
+      [201, "黃", "黄", "huáng", "Hoàng", "Màu vàng, hoàng kim", 12, 5, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 黄.", "Giản thể 黄 thường dùng chỉ sắc vàng.", "Màu vàng rực rỡ của ánh nắng và vàng.", ["黄", "huáng", "vàng, màu vàng"], ["黄色", "huángsè", "màu vàng"]],
+      [202, "黍", "", "shǔ", "Thử", "Cây kê, hạt kê", 12, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi cây kê trĩu hạt.", "Hạt kê hạt nhỏ nấu cháo/rượu.", ["黍", "shǔ", "cây kê, hạt kê"], ["黄黍", "huángshǔ", "kê vàng"]],
+      [203, "黑", "", "hēi", "Hắc", "Màu đen, tối", 12, 5, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi bóng tối hoặc sắc mực đen.", "Màu đen đậm nét.", ["黑", "hēi", "đen, màu đen"], ["黑色", "hēisè", "màu đen"]],
+      [204, "黹", "", "zhǐ", "Chỉ", "Thêu thùa, may vá", 12, 3, "Thường xuất hiện trong từ vựng thêu dệt cổ.", "Gợi đường kim mũi chỉ thêu hoa.", "Nghề thêu thùa khéo léo.", ["黹", "zhǐ", "thêu thùa"], ["黼", "fǔ", "hoa văn thêu cổ"]],
+
+      [205, "黽", "黾", "mǐng", "Mãnh", "Con ếch, loài ếch nhái", 13, 4, "Giản thể viết là 黾, gợi dáng ếch.", "Gợi hình dáng con ếch.", "Con ếch sống gần ao hồ.", ["黽", "mǐng", "ếch, mãnh"], ["勉", "miǎn", "cố gắng, miễn"]],
+      [206, "鼎", "", "dǐng", "Đỉnh", "Cái đỉnh (vạc ba chân hai quai), hưng thịnh", 13, 3, "Đứng độc lập, biểu trưng quyền uy/vững vàng.", "Gợi chiếc đỉnh đồng trang trọng.", "Chiếc đỉnh ba chân tượng trưng cho vững bền.", ["鼎", "dǐng", "đỉnh, vạc"], ["鼎盛", "dǐngshèng", "thịnh vượng tột đỉnh"]],
+      [207, "鼓", "", "gǔ", "Cổ", "Cái trống, đánh trống, cổ vũ", 13, 3, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi mặt trống và dùi gõ.", "Chiếc trống vang lên rộn rã.", ["鼓", "gǔ", "trống, cổ vũ"], ["鼓励", "gǔlì", "khuyến khích, cổ vũ"]],
+      [208, "鼠", "", "shǔ", "Thử", "Con chuột, loài gặm nhấm", 13, 4, "Đứng độc lập hoặc làm bộ phận chữ.", "Gợi dáng chuột có đuôi dài.", "Con chuột nhỏ nhanh nhẹn.", ["鼠", "shǔ", "chuột"], ["老鼠", "lǎoshǔ", "con chuột"]],
+
+      [209, "鼻", "", "bí", "Tị", "Mũi, cái mũi", 14, 2, "Đứng độc lập hoặc làm bộ phận chữ.", "Gồm bộ Tự 自 trên bộ Điền 田.", "Chiếc mũi trên khuôn mặt.", ["鼻", "bí", "mũi"], ["鼻子", "bízi", "cái mũi"]],
+      [210, "齊", "齐", "qí", "Tề", "Đều nhau, ngay ngắn, cùng nhau", 14, 5, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 齐.", "Giản thể 齐 gọn gàng, cân đối.", "Xếp hàng đều tăm tắp, ngay ngắn.", ["齐", "qí", "đều, cùng"], ["整齐", "zhěngqí", "ngay ngắn, gọn gàng"]],
+
+      [211, "齒", "齿", "chǐ", "Xỉ", "Răng, hàm răng, tuổi tác", 15, 2, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 齿.", "Giản thể 齿 gợi hàm răng đều.", "Hàm răng chắc khỏe.", ["齿", "chǐ", "răng"], ["牙齿", "yáchǐ", "răng"]],
+
+      [212, "龍", "龙", "lóng", "Long", "Rồng, con rồng (linh vật truyền thống)", 16, 4, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 龙.", "Giản thể 龙 uốn lượn sinh động.", "Con rồng oai phong mây mưa.", ["龙", "lóng", "rồng"], ["恐龙", "kǒnglóng", "khủng long"]],
+      [213, "龜", "龟", "guī", "Quy", "Con rùa, ba ba", 16, 4, "Đứng độc lập hoặc làm bộ phận, giản thể viết là 龟.", "Giản thể 龟 gợi mai rùa.", "Con rùa sống thọ có lớp mai cứng.", ["龟", "guī", "rùa"], ["乌龟", "wūguī", "con rùa"]],
+
+      [214, "龠", "", "yuè", "Dược", "Ống sáo cổ (nhạc cụ thổi)", 17, 3, "Bộ thủ cuối cùng trong 214 bộ Khang Hi.", "Gợi các ống sáo xếp cạnh nhau.", "Chiếc sáo cổ phát ra âm thanh du dương.", ["龠", "yuè", "ống sáo cổ"], ["钥", "yuè / yào", "chìa khóa"]]
+    ];
+
+    // Kiểm tra và chuẩn hóa thành mảng đối tượng dễ thao tác
+    const RADICALS = RADICALS_214.map(item => ({
+      num: item[0],
+      char: item[1],
+      variant: item[2],
+      pinyin: item[3],
+      hanViet: item[4],
+      meaning: item[5],
+      strokes: item[6],
+      group: item[7],
+      pos: item[8],
+      varNote: item[9],
+      mnemonic: item[10],
+      examples: [item[11], item[12]]
+    }));
+
+    // =====================================================================
+    // HÌNH MINH HỌA SVG SINH ĐỘNG THEO CHỦ ĐỀ / BỘ THỦ
+    // =====================================================================
+    function getVividSvgArt(rad) {
+      const c = rad.char;
+      const g = rad.group;
+
+      // Minh họa đặc trưng cho các bộ tiêu biểu
+      if (c === "水" || rad.num === 85) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M22 18 C32 32, 18 48, 30 66 C36 74, 24 84, 20 88" fill="none" stroke="#0284C7" stroke-width="7" stroke-linecap="round"/>
+            <path d="M52 14 C64 30, 46 50, 58 70 C64 78, 52 86, 48 90" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="52" cy="88" rx="26" ry="6" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+            <circle cx="76" cy="42" r="5" fill="#38BDF8"/>
+            <circle cx="82" cy="58" r="3.5" fill="#0EA5E9"/>
+          </svg>
+        `;
+      }
+      if (c === "火" || rad.num === 86) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M50 12 C66 32, 78 46, 72 66 C68 78, 58 86, 50 86 C34 86, 24 72, 28 54 C31 40, 42 32, 50 12 Z" fill="#F97316" stroke="#DC2626" stroke-width="3"/>
+            <path d="M50 38 C58 50, 62 58, 58 70 C55 78, 45 78, 42 70 C39 60, 45 48, 50 38 Z" fill="#FDE047"/>
+          </svg>
+        `;
+      }
+      if (c === "山" || rad.num === 46) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <polygon points="15,80 42,30 68,80" fill="#10B981" stroke="#047857" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="45,80 70,40 90,80" fill="#34D399" stroke="#059669" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="42,30 35,44 49,44" fill="#ECFDF5"/>
+          </svg>
+        `;
+      }
+      if (c === "日" || rad.num === 72) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <circle cx="50" cy="50" r="22" fill="#FACC15" stroke="#EA580C" stroke-width="3"/>
+            <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round">
+              <line x1="50" y1="8" x2="50" y2="20"/>
+              <line x1="50" y1="80" x2="50" y2="92"/>
+              <line x1="8" y1="50" x2="20" y2="50"/>
+              <line x1="80" y1="50" x2="92" y2="50"/>
+              <line x1="20" y1="20" x2="29" y2="29"/>
+              <line x1="71" y1="71" x2="80" y2="80"/>
+              <line x1="80" y1="20" x2="71" y2="29"/>
+              <line x1="29" y1="71" x2="20" y2="80"/>
+            </g>
+          </svg>
+        `;
+      }
+      if (c === "月" || rad.num === 74) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M64 18 A32 32 0 1 0 82 68 A26 26 0 1 1 64 18 Z" fill="#FDE047" stroke="#D97706" stroke-width="3"/>
+            <circle cx="76" cy="26" r="4" fill="#FBBF24"/>
+          </svg>
+        `;
+      }
+      if (c === "心" || rad.num === 61) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M50 82 C50 82 16 58 16 34 C16 21 27 14 38 14 C44 14 48 18 50 22 C52 18 56 14 62 14 C73 14 84 21 84 34 C84 58 50 82 50 82 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="3"/>
+          </svg>
+        `;
+      }
+      if (c === "目" || rad.num === 109) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M12 50 Q50 18 88 50 Q50 82 12 50 Z" fill="#FFFFFF" stroke="#0F4C81" stroke-width="3.5"/>
+            <circle cx="50" cy="50" r="15" fill="#0284C7"/>
+            <circle cx="50" cy="50" r="7" fill="#0F172A"/>
+            <circle cx="55" cy="45" r="3" fill="#FFFFFF"/>
+          </svg>
+        `;
+      }
+      if (c === "木" || rad.num === 75) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <rect x="44" y="52" width="12" height="36" rx="3" fill="#92400E"/>
+            <circle cx="50" cy="38" r="22" fill="#22C55E" stroke="#15803D" stroke-width="3"/>
+            <circle cx="34" cy="46" r="14" fill="#4ADE80"/>
+            <circle cx="66" cy="46" r="14" fill="#4ADE80"/>
+          </svg>
+        `;
+      }
+      if (c === "雨" || rad.num === 173) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M26 48 A16 16 0 0 1 36 22 A22 22 0 0 1 74 28 A15 15 0 0 1 74 58 L28 58 A14 14 0 0 1 26 48 Z" fill="#CBD5E1" stroke="#475569" stroke-width="3"/>
+            <line x1="34" y1="66" x2="28" y2="82" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+            <line x1="52" y1="66" x2="46" y2="84" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+            <line x1="70" y1="66" x2="64" y2="82" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      if (c === "人" || rad.num === 9) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <circle cx="50" cy="24" r="11" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+            <path d="M50 38 L50 64 M50 45 L30 56 M50 45 L70 56 M50 64 L32 88 M50 64 L68 88" fill="none" stroke="#EA580C" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+      if (c === "口" || rad.num === 30) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <rect x="24" y="24" width="52" height="52" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
+            <circle cx="50" cy="50" r="14" fill="#FDE68A" stroke="#B45309" stroke-width="2.5"/>
+          </svg>
+        `;
+      }
+      if (c === "手" || rad.num === 64) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M32 56 L32 30 A5 5 0 0 1 42 30 L42 50 M42 46 L42 22 A5 5 0 0 1 52 22 L52 48 M52 48 L52 26 A5 5 0 0 1 62 26 L62 52 M62 52 L62 34 A5 5 0 0 1 72 34 L72 62 C72 76 62 86 48 86 C34 86 24 76 24 62 L24 46 A5 5 0 0 1 34 46" fill="#FDE68A" stroke="#B45309" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `;
+      }
+      if (c === "門" || rad.num === 169) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <rect x="18" y="18" width="64" height="68" rx="6" fill="#FDE68A" stroke="#92400E" stroke-width="3.5"/>
+            <rect x="26" y="28" width="20" height="58" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+            <rect x="54" y="28" width="20" height="58" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+            <circle cx="42" cy="58" r="2.5" fill="#FEF3C7"/>
+            <circle cx="58" cy="58" r="2.5" fill="#FEF3C7"/>
+          </svg>
+        `;
+      }
+      if (c === "車" || rad.num === 159) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <rect x="16" y="44" width="68" height="22" rx="8" fill="#38BDF8" stroke="#0369A1" stroke-width="3"/>
+            <path d="M28 44 L38 26 L64 26 L74 44 Z" fill="#BAE6FD" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="32" cy="70" r="10" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+            <circle cx="70" cy="70" r="10" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+          </svg>
+        `;
+      }
+      if (c === "魚" || rad.num === 195) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <path d="M18 50 C28 28, 62 28, 76 50 C62 72, 28 72, 18 50 Z" fill="#FB923C" stroke="#C2410C" stroke-width="3"/>
+            <polygon points="74,50 92,34 92,66" fill="#FDBA74" stroke="#C2410C" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="34" cy="46" r="4" fill="#0F172A"/>
+          </svg>
+        `;
+      }
+      if (c === "鳥" || rad.num === 196) {
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow">
+            <ellipse cx="48" cy="54" rx="22" ry="15" fill="#60A5FA" stroke="#1D4ED8" stroke-width="3"/>
+            <circle cx="64" cy="40" r="11" fill="#93C5FD" stroke="#1D4ED8" stroke-width="3"/>
+            <polygon points="75,38 90,42 75,46" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+            <polygon points="28,52 12,42 16,60" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2.5"/>
+            <circle cx="67" cy="38" r="2.5" fill="#0F172A"/>
+          </svg>
+        `;
+      }
+
+      // Minh họa sinh động theo từng nhóm với khung, biểu tượng và dấu ấn nét bút đặc trưng
+      const groupPalettes = {
+        1: { bg: "#E0F2FE", stroke: "#0284C7", badgeBg: "#0284C7", emoji: "🌊", sub: "Thiên nhiên" },
+        2: { bg: "#FCE7F3", stroke: "#DB2777", badgeBg: "#DB2777", emoji: "🧑", sub: "Con người" },
+        3: { bg: "#FEF3C7", stroke: "#D97706", badgeBg: "#D97706", emoji: "🏡", sub: "Đồ vật" },
+        4: { bg: "#DCFCE7", stroke: "#16A34A", badgeBg: "#16A34A", emoji: "🌱", sub: "Sinh vật" },
+        5: { bg: "#EDE9FE", stroke: "#7C3AED", badgeBg: "#7C3AED", emoji: "✨", sub: "Ý niệm" }
+      };
+      const pal = groupPalettes[g] || groupPalettes[1];
+
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+          <rect x="10" y="10" width="80" height="80" rx="22" fill="${pal.bg}" stroke="${pal.stroke}" stroke-width="3"/>
+          <circle cx="50" cy="44" r="23" fill="#FFFFFF" stroke="${pal.stroke}" stroke-width="2" opacity="0.9"/>
+          <text x="50" y="53" text-anchor="middle" font-size="26">${pal.emoji}</text>
+          <rect x="20" y="71" width="60" height="14" rx="7" fill="${pal.badgeBg}"/>
+          <text x="50" y="81" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#FFFFFF">${pal.sub}</text>
+        </svg>
+      `;
+    }
+
+    // =====================================================================
+    // QUẢN LÝ TRẠNG THÁI & LƯU LOCALSTORAGE
+    // =====================================================================
+    const STORAGE_KEY_MASTERED = "rad214_mastered_v1";
+    const STORAGE_KEY_REVIEW = "rad214_review_queue_v1";
+
+    let masteredSet = new Set();
+    let reviewQueueSet = new Set();
+
+    let currentGroupId = 1;
+    let currentCardIndexInGroup = 0;
+    let onlyUnlearnedInGroup = false;
+
+    // Trạng thái Quiz
+    let quizCards = [];
+    let quizIndex = 0;
+    let quizCorrectCount = 0;
+    let quizMissedNums = [];
+    let quizType = "flip";
+    let quizAnsweredCurrent = false;
+    let quizCardFlipped = false;
+
+    function loadProgress() {
+      try {
+        const rawM = localStorage.getItem(STORAGE_KEY_MASTERED);
+        if (rawM) {
+          const arr = JSON.parse(rawM);
+          if (Array.isArray(arr)) masteredSet = new Set(arr.map(Number));
+        }
+        const rawR = localStorage.getItem(STORAGE_KEY_REVIEW);
+        if (rawR) {
+          const arr = JSON.parse(rawR);
+          if (Array.isArray(arr)) reviewQueueSet = new Set(arr.map(Number));
+        }
+      } catch (err) {
+        console.warn("Không thể đọc tiến độ từ localStorage:", err);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY_MASTERED, JSON.stringify([...masteredSet]));
+        localStorage.setItem(STORAGE_KEY_REVIEW, JSON.stringify([...reviewQueueSet]));
+      } catch (err) {
+        console.warn("Không thể lưu tiến độ vào localStorage:", err);
+      }
+    }
+
+    function showStatusBanner(msg, timeout = 3200) {
+      const el = document.getElementById("status-banner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showStatusBanner._timer);
+      showStatusBanner._timer = setTimeout(() => {
+        el.classList.add("hidden");
+      }, timeout);
+    }
+
+    // =====================================================================
+    // PHÁT ÂM TIẾNG TRUNG (WEB SPEECH API + FALLBACK)
+    // =====================================================================
+    let zhVoice = null;
+    let speechReady = false;
+
+    function initSpeechVoices() {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length > 0) {
+          zhVoice =
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh-cn")) ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh-tw")) ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh")) ||
+            null;
+          speechReady = true;
+        }
+      } catch (err) {
+        console.warn("Không thể liệt kê giọng đọc:", err);
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      initSpeechVoices();
+      window.speechSynthesis.onvoiceschanged = initSpeechVoices;
+    }
+
+    function speakChineseText(text, labelForNotice = "") {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        showStatusBanner(`Trình duyệt không hỗ trợ SpeechSynthesis. Đang hiển thị: ${labelForNotice || text}`);
+        return;
+      }
+
+      try {
+        if (!speechReady) initSpeechVoices();
+        window.speechSynthesis.cancel();
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = zhVoice ? zhVoice.lang : "zh-CN";
+        if (zhVoice) utter.voice = zhVoice;
+        utter.rate = 0.85;
+        utter.pitch = 1.0;
+
+        const speakIcon = document.getElementById("speak-icon");
+        if (speakIcon) speakIcon.classList.add("speaking-pulse");
+
+        utter.onend = () => {
+          if (speakIcon) speakIcon.classList.remove("speaking-pulse");
+        };
+        utter.onerror = () => {
+          if (speakIcon) speakIcon.classList.remove("speaking-pulse");
+          showStatusBanner(`Không phát được âm thanh tiếng Trung cho "${text}" (${labelForNotice || "zh-CN"}).`);
+        };
+
+        window.speechSynthesis.speak(utter);
+
+        if (!zhVoice && labelForNotice) {
+          showStatusBanner(`Đang phát âm "${text}" — ${labelForNotice} (nếu im lặng, hãy cài thêm giọng tiếng Trung zh-CN trên hệ thống).`, 3600);
+        }
+      } catch (e) {
+        showStatusBanner(`Không thể phát âm thanh lúc này: ${labelForNotice || text}`);
+      }
+    }
+
+    function speakCurrentRadical() {
+      const list = getCurrentGroupList();
+      const rad = list[currentCardIndexInGroup];
+      if (!rad) return;
+      const textToSpeak = rad.variant ? `${rad.char}，${rad.variant.charAt(0)}` : rad.char;
+      speakChineseText(textToSpeak, `Bộ #${rad.num} ${rad.hanViet} (${rad.pinyin})`);
+    }
+
+    function speakCurrentExamples() {
+      const list = getCurrentGroupList();
+      const rad = list[currentCardIndexInGroup];
+      if (!rad) return;
+      const exText = rad.examples.map(e => e[0]).join("，");
+      speakChineseText(exText, `Ví dụ của bộ ${rad.char}`);
+    }
+
+    // =====================================================================
+    // CHUYỂN CHẾ ĐỘ HỌC / KIỂM TRA
+    // =====================================================================
+    function switchMode(mode) {
+      const learnSec = document.getElementById("learn-section");
+      const quizSec = document.getElementById("quiz-section");
+      const tabLearn = document.getElementById("tab-learn");
+      const tabQuiz = document.getElementById("tab-quiz");
+
+      if (mode === "learn") {
+        learnSec.classList.remove("hidden");
+        quizSec.classList.add("hidden");
+        tabLearn.className = "mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-amber-900 shadow-sm";
+        tabQuiz.className = "mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        renderLearnView();
+      } else {
+        learnSec.classList.add("hidden");
+        quizSec.classList.remove("hidden");
+        tabQuiz.className = "mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-amber-900 shadow-sm";
+        tabLearn.className = "mode-tab px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+        updateReviewQueueUI();
+      }
+    }
+
+    // =====================================================================
+    // RENDER CHẾ ĐỘ HỌC FLASHCARD
+    // =====================================================================
+    function getCurrentGroupList() {
+      let base = RADICALS.filter(r => r.group === currentGroupId);
+      if (onlyUnlearnedInGroup) {
+        const filtered = base.filter(r => !masteredSet.has(r.num));
+        if (filtered.length > 0) return filtered;
+      }
+      return base;
+    }
+
+    function selectGroup(groupId) {
+      currentGroupId = groupId;
+      currentCardIndexInGroup = 0;
+      renderLearnView();
+    }
+
+    function filterOnlyMasteredToggle() {
+      const btn = document.getElementById("btn-filter-unlearned");
+      if (!onlyUnlearnedInGroup) {
+        const unlearnedCount = RADICALS.filter(r => r.group === currentGroupId && !masteredSet.has(r.num)).length;
+        if (unlearnedCount === 0) {
+          showStatusBanner("Bạn đã học thuộc 100% bộ thủ trong nhóm này rồi!");
+          return;
+        }
+        onlyUnlearnedInGroup = true;
+        currentCardIndexInGroup = 0;
+        btn.textContent = "Lọc: Chưa thuộc";
+        btn.className = "px-3 py-1.5 rounded-xl font-bold border border-emerald-400 bg-emerald-50 text-emerald-900 transition";
+      } else {
+        onlyUnlearnedInGroup = false;
+        currentCardIndexInGroup = 0;
+        btn.textContent = "Lọc: Tất cả bộ thủ";
+        btn.className = "px-3 py-1.5 rounded-xl font-semibold border border-amber-300 bg-white hover:bg-amber-50 text-slate-700 transition";
+      }
+      renderLearnView();
+    }
+
+    function renderGlobalProgress() {
+      const total = RADICALS.length;
+      const done = masteredSet.size;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("global-progress-text").textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById("global-progress-bar").style.width = `${pct}%`;
+    }
+
+    function renderGroupsGrid() {
+      const container = document.getElementById("groups-grid");
+      container.innerHTML = GROUPS_META.map(g => {
+        const items = RADICALS.filter(r => r.group === g.id);
+        const doneCount = items.filter(r => masteredSet.has(r.num)).length;
+        const pct = Math.round((doneCount / items.length) * 100);
+        const active = g.id === currentGroupId;
+
+        return `
+          <button onclick="selectGroup(${g.id})"
+            class="text-left p-3.5 rounded-2xl border-2 transition flex flex-col justify-between gap-2.5 ${
+              active
+                ? "bg-gradient-to-br from-amber-50 to-orange-50 border-amber-500 shadow-md ring-2 ring-amber-300/60"
+                : "bg-white/90 hover:bg-amber-50/50 border-amber-200/80 hover:border-amber-400"
+            }">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-xl">${g.icon}</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                  active ? "bg-amber-500 text-white" : "bg-amber-100 text-amber-900"
+                }">
+                  ${items.length} bộ
+                </span>
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1.5 leading-snug">
+                ${g.name}
+              </div>
+              <p class="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                ${g.desc}
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1">
+                <span>Thuộc: ${doneCount}/${items.length}</span>
+                <span class="text-emerald-700">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderFlashcard() {
+      const list = getCurrentGroupList();
+      if (currentCardIndexInGroup >= list.length) currentCardIndexInGroup = 0;
+      if (currentCardIndexInGroup < 0) currentCardIndexInGroup = Math.max(0, list.length - 1);
+
+      const rad = list[currentCardIndexInGroup];
+      const groupMeta = GROUPS_META.find(g => g.id === currentGroupId);
+      const isMastered = masteredSet.has(rad.num);
+
+      document.getElementById("current-group-badge").textContent = `${groupMeta.icon} ${groupMeta.shortName}`;
+      document.getElementById("card-position-text").textContent =
+        `Thẻ ${currentCardIndexInGroup + 1} / ${list.length} • Bộ Khang Hi #${rad.num}`;
+
+      // Cột trái
+      document.getElementById("fc-num").textContent = rad.num;
+      document.getElementById("fc-strokes").textContent = `${rad.strokes} nét`;
+      document.getElementById("fc-title-vi").textContent = rad.hanViet.toUpperCase();
+      document.getElementById("fc-pinyin").textContent = rad.pinyin;
+      document.getElementById("fc-hanviet").textContent = rad.hanViet;
+      document.getElementById("fc-char").textContent = rad.char;
+      document.getElementById("fc-svg-art").innerHTML = getVividSvgArt(rad);
+      document.getElementById("fc-main-label").textContent = rad.variant ? "Dạng chuẩn (1)" : "Bộ thủ chuẩn";
+      document.getElementById("fc-meaning").textContent = rad.meaning;
+
+      const pill = document.getElementById("fc-mastered-pill");
+      if (isMastered) {
+        pill.classList.remove("hidden");
+      } else {
+        pill.classList.add("hidden");
+      }
+
+      // Biến thể
+      const varCharEl = document.getElementById("fc-variant-char");
+      const varNoteEl = document.getElementById("fc-variant-note");
+      if (rad.variant) {
+        varCharEl.textContent = rad.variant;
+        varCharEl.className = "font-han text-3xl sm:text-4xl font-bold text-sky-900 leading-none";
+        varNoteEl.textContent = rad.varNote;
+      } else {
+        varCharEl.textContent = "—";
+        varCharEl.className = "font-han text-3xl sm:text-4xl font-bold text-slate-300 leading-none";
+        varNoteEl.textContent = "Ít biến thể";
+      }
+
+      // Cột phải
+      document.getElementById("fc-group-stroke-tag").textContent = `${rad.strokes} nét • ${groupMeta.shortName}`;
+      document.getElementById("fc-position").textContent = rad.pos;
+      document.getElementById("fc-variant-explain").textContent = rad.varNote || "Ít thay đổi hình dạng khi ghép từ.";
+      document.getElementById("fc-mnemonic").textContent = rad.mnemonic;
+
+      // Ví dụ từ ghép
+      const exContainer = document.getElementById("fc-examples");
+      exContainer.innerHTML = rad.examples.map(([word, py, mean]) => `
+        <div onclick="speakChineseText('${word}', '${word} (${py}) - ${mean}')"
+          class="cursor-pointer group bg-white hover:bg-sky-50/70 border border-amber-200 hover:border-sky-300 rounded-2xl p-3 transition flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="font-han text-2xl font-bold text-slate-900">${word}</span>
+              <span class="text-xs font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded-md">${py}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700 font-medium mt-0.5">${mean}</div>
+          </div>
+          <span class="text-slate-400 group-hover:text-sky-700 text-base transition" title="Nghe từ ví dụ">🔊</span>
+        </div>
+      `).join("");
+
+      // Cập nhật nút đánh dấu thuộc
+      const btnMaster = document.getElementById("btn-toggle-mastered");
+      const mIcon = document.getElementById("mastered-icon");
+      const mLabel = document.getElementById("mastered-label");
+      if (isMastered) {
+        btnMaster.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 shadow-sm flex items-center gap-1.5 transition active:scale-95";
+        mIcon.textContent = "★";
+        mLabel.textContent = "Đã học thuộc";
+      } else {
+        btnMaster.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-amber-50 text-slate-800 border border-amber-300 flex items-center gap-1.5 transition active:scale-95";
+        mIcon.textContent = "☆";
+        mLabel.textContent = "Đánh dấu đã thuộc";
+      }
+    }
+
+    function renderGroupBrowser() {
+      const groupMeta = GROUPS_META.find(g => g.id === currentGroupId);
+      const allInGroup = RADICALS.filter(r => r.group === currentGroupId);
+      const visibleList = getCurrentGroupList();
+
+      document.getElementById("group-browser-title").textContent =
+        `Danh sách ${allInGroup.length} bộ thủ — ${groupMeta.name}`;
+
+      const grid = document.getElementById("group-radicals-grid");
+      const currentRad = visibleList[currentCardIndexInGroup];
+
+      grid.innerHTML = allInGroup.map(r => {
+        const isCurrent = currentRad && currentRad.num === r.num;
+        const isDone = masteredSet.has(r.num);
+        return `
+          <button onclick="jumpToRadicalNum(${r.num})"
+            class="relative p-2 rounded-2xl border text-center transition flex flex-col items-center justify-center ${
+              isCurrent
+                ? "bg-amber-500 text-white border-amber-600 shadow-md scale-[1.03]"
+                : isDone
+                  ? "bg-emerald-50/90 hover:bg-emerald-100 text-slate-900 border-emerald-300"
+                  : "bg-white hover:bg-amber-50 text-slate-800 border-amber-200"
+            }">
+            ${isDone ? `<span class="absolute top-1 right-1.5 text-[10px] font-black ${isCurrent ? "text-white" : "text-emerald-600"}">✓</span>` : ""}
+            <span class="text-[10px] font-bold opacity-75">#${r.num}</span>
+            <span class="font-han text-2xl font-bold leading-tight">${r.char}</span>
+            <span class="text-[10px] font-semibold truncate max-w-full ${isCurrent ? "text-amber-50" : "text-slate-600"}">${r.hanViet}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function jumpToRadicalNum(num) {
+      const list = getCurrentGroupList();
+      let idx = list.findIndex(r => r.num === num);
+      if (idx === -1 && onlyUnlearnedInGroup) {
+        // Nếu người dùng bấm vào thẻ đã thuộc khi đang lọc chưa thuộc, tắt lọc để mở thẻ đó
+        onlyUnlearnedInGroup = false;
+        const btn = document.getElementById("btn-filter-unlearned");
+        btn.textContent = "Lọc: Tất cả bộ thủ";
+        btn.className = "px-3 py-1.5 rounded-xl font-semibold border border-amber-300 bg-white hover:bg-amber-50 text-slate-700 transition";
+        const fullList = getCurrentGroupList();
+        idx = fullList.findIndex(r => r.num === num);
+      }
+      if (idx !== -1) {
+        currentCardIndexInGroup = idx;
+        renderFlashcard();
+        renderGroupBrowser();
+        document.getElementById("flashcard-stage").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function toggleMasteredCurrent() {
+      const list = getCurrentGroupList();
+      const rad = list[currentCardIndexInGroup];
+      if (!rad) return;
+
+      if (masteredSet.has(rad.num)) {
+        masteredSet.delete(rad.num);
+        showStatusBanner(`Đã bỏ đánh dấu thuộc cho bộ #${rad.num} (${rad.char} - ${rad.hanViet}).`);
+      } else {
+        masteredSet.add(rad.num);
+        reviewQueueSet.delete(rad.num);
+        showStatusBanner(`Tuyệt vời! Đã đánh dấu thuộc bộ #${rad.num} (${rad.char} - ${rad.hanViet}).`);
+      }
+      saveProgress();
+      renderLearnView();
+    }
+
+    function markAndNext() {
+      const list = getCurrentGroupList();
+      const rad = list[currentCardIndexInGroup];
+      if (!rad) return;
+      masteredSet.add(rad.num);
+      reviewQueueSet.delete(rad.num);
+      saveProgress();
+      nextCard();
+    }
+
+    function nextCard() {
+      const list = getCurrentGroupList();
+      if (list.length === 0) return;
+      currentCardIndexInGroup = (currentCardIndexInGroup + 1) % list.length;
+      renderFlashcard();
+      renderGroupBrowser();
+    }
+
+    function prevCard() {
+      const list = getCurrentGroupList();
+      if (list.length === 0) return;
+      currentCardIndexInGroup = (currentCardIndexInGroup - 1 + list.length) % list.length;
+      renderFlashcard();
+      renderGroupBrowser();
+    }
+
+    function randomCardInGroup() {
+      const list = getCurrentGroupList();
+      if (list.length <= 1) return;
+      let nextIdx = Math.floor(Math.random() * list.length);
+      if (nextIdx === currentCardIndexInGroup) {
+        nextIdx = (nextIdx + 1) % list.length;
+      }
+      currentCardIndexInGroup = nextIdx;
+      renderFlashcard();
+      renderGroupBrowser();
+    }
+
+    function renderLearnView() {
+      renderGlobalProgress();
+      renderGroupsGrid();
+      renderFlashcard();
+      renderGroupBrowser();
+    }
+
+    function openQuickQuizFromCurrentGroup() {
+      switchMode("quiz");
+      document.getElementById("quiz-group-select").value = String(currentGroupId);
+      document.getElementById("quiz-status-select").value = "all";
+      document.getElementById("quiz-count-select").value = "10";
+      startQuizFromSetup();
+    }
+
+    // =====================================================================
+    // CHẾ ĐỘ LẬP THẺ KIỂM TRA (QUIZ / FLASHCARD TEST)
+    // =====================================================================
+    function updateReviewQueueUI() {
+      const count = reviewQueueSet.size;
+      const badge = document.getElementById("review-queue-badge");
+      const countSpan = document.getElementById("review-queue-count");
+      const btnStartReview = document.getElementById("btn-start-review-quiz");
+
+      if (count > 0) {
+        badge.classList.remove("hidden");
+        countSpan.textContent = count;
+        btnStartReview.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+        btnStartReview.classList.add("hidden");
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuizFromSetup() {
+      const groupVal = document.getElementById("quiz-group-select").value;
+      const statusVal = document.getElementById("quiz-status-select").value;
+      const countVal = document.getElementById("quiz-count-select").value;
+      const typeVal = document.getElementById("quiz-type-select").value;
+      const warnEl = document.getElementById("quiz-setup-warning");
+
+      let pool = RADICALS.slice();
+
+      if (groupVal === "review") {
+        pool = pool.filter(r => reviewQueueSet.has(r.num));
+      } else if (groupVal !== "all") {
+        const gNum = Number(groupVal);
+        pool = pool.filter(r => r.group === gNum);
+      }
+
+      if (statusVal === "unlearned") {
+        pool = pool.filter(r => !masteredSet.has(r.num));
+      } else if (statusVal === "learned") {
+        pool = pool.filter(r => masteredSet.has(r.num));
+      }
+
+      if (pool.length === 0) {
+        warnEl.textContent = "Không có bộ thủ nào khớp với bộ lọc hiện tại. Hãy thử đổi sang 'Tất cả thẻ' hoặc chọn nhóm khác nhé!";
+        warnEl.classList.remove("hidden");
+        return;
+      }
+
+      warnEl.classList.add("hidden");
+
+      const shuffled = shuffleArray(pool);
+      const limit = countVal === "all" ? shuffled.length : Math.min(Number(countVal), shuffled.length);
+
+      quizCards = shuffled.slice(0, limit);
+      quizIndex = 0;
+      quizCorrectCount = 0;
+      quizMissedNums = [];
+      quizType = typeVal;
+      quizAnsweredCurrent = false;
+      quizCardFlipped = false;
+
+      document.getElementById("quiz-setup-panel").classList.add("hidden");
+      document.getElementById("quiz-result-panel").classList.add("hidden");
+      document.getElementById("quiz-active-panel").classList.remove("hidden");
+
+      renderQuizQuestion();
+    }
+
+    function startReviewQueueQuiz() {
+      document.getElementById("quiz-group-select").value = "review";
+      document.getElementById("quiz-status-select").value = "all";
+      document.getElementById("quiz-count-select").value = "all";
+      startQuizFromSetup();
+    }
+
+    function quitQuizToSetup() {
+      document.getElementById("quiz-active-panel").classList.add("hidden");
+      document.getElementById("quiz-result-panel").classList.add("hidden");
+      document.getElementById("quiz-setup-panel").classList.remove("hidden");
+      updateReviewQueueUI();
+    }
+
+    function backToQuizSetup() {
+      quitQuizToSetup();
+    }
+
+    function renderQuizQuestion() {
+      const total = quizCards.length;
+      if (quizIndex >= total) {
+        showQuizResults();
+        return;
+      }
+
+      const card = quizCards[quizIndex];
+      quizAnsweredCurrent = false;
+      quizCardFlipped = false;
+
+      document.getElementById("quiz-progress-label").textContent = `Thẻ ${quizIndex + 1} / ${total}`;
+      document.getElementById("quiz-score-correct").textContent = quizCorrectCount;
+
+      const typeNames = {
+        "flip": "Lật thẻ tự đánh giá",
+        "meaning-to-char": "Nghĩa → Chọn Chữ",
+        "char-to-meaning": "Nhìn & Nghe Chữ → Chọn Nghĩa"
+      };
+      document.getElementById("quiz-mode-badge").textContent = typeNames[quizType] || "Kiểm tra";
+
+      const stage = document.getElementById("quiz-stage");
+
+      if (quizType === "flip") {
+        stage.innerHTML = `
+          <div class="max-w-xl w-full mx-auto space-y-4">
+            <div onclick="flipQuizCard()" class="perspective-1200 cursor-pointer">
+              <div id="quiz-flip-inner" class="card-flip-inner preserve-3d relative min-h-[260px]">
+                <!-- Mặt trước -->
+                <div class="backface-hidden bg-gradient-to-br from-[#FFFDF7] to-[#FFF4DC] border-2 border-amber-400 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-sm min-h-[260px]">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 px-3 py-1 rounded-full mb-3">
+                    Bộ #${card.num} • Chạm để lật xem đáp án
+                  </span>
+                  <div class="font-han text-7xl sm:text-8xl font-black text-slate-900">${card.char}</div>
+                  ${card.variant ? `<div class="text-sm font-bold text-sky-800 mt-2">Biến thể: <span class="font-han text-xl">${card.variant}</span></div>` : ""}
+                  <button type="button" onclick="event.stopPropagation(); speakChineseText('${card.char}', '${card.hanViet}')"
+                    class="mt-4 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+                    🔊 Nghe đọc
+                  </button>
+                </div>
+
+                <!-- Mặt sau -->
+                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-white border-2 border-sky-400 rounded-3xl p-6 flex flex-col justify-between shadow-sm">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 border-b border-sky-100 pb-2">
+                      <span class="font-han text-3xl font-bold text-slate-900">${card.char}</span>
+                      <span class="text-sm font-extrabold text-sky-900 bg-sky-100 px-3 py-1 rounded-full">
+                        ${card.pinyin} • ${card.hanViet}
+                      </span>
+                    </div>
+                    <div class="mt-3">
+                      <div class="text-xs font-bold uppercase text-slate-400">Ý nghĩa</div>
+                      <div class="text-xl font-extrabold text-red-800 mt-0.5">${card.meaning}</div>
+                    </div>
+                    <div class="mt-2.5 text-xs sm:text-sm text-slate-700">
+                      <span class="font-bold">Vị trí:</span> ${card.pos}
+                    </div>
+                    <div class="mt-2 text-xs text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                      💡 ${card.mnemonic}
+                    </div>
+                  </div>
+                  <div class="text-center text-xs text-slate-400 font-semibold">Chạm vào thẻ để lật lại</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nút tự đánh giá -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <button onclick="gradeFlipCard(false)"
+                class="py-3 px-4 rounded-2xl font-extrabold text-sm bg-rose-50 hover:bg-rose-100 text-rose-800 border-2 border-rose-300 transition active:scale-95">
+                ❌ Chưa thuộc / Cần ôn
+              </button>
+              <button onclick="gradeFlipCard(true)"
+                class="py-3 px-4 rounded-2xl font-extrabold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow transition active:scale-95">
+                ✅ Đã nhớ chính xác
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (quizType === "meaning-to-char") {
+        const distractors = shuffleArray(RADICALS.filter(r => r.num !== card.num)).slice(0, 3);
+        const options = shuffleArray([card, ...distractors]);
+
+        stage.innerHTML = `
+          <div class="max-w-2xl w-full mx-auto space-y-5">
+            <div class="bg-[#FFFDF7] border-2 border-amber-300 rounded-3xl p-5 sm:p-6 text-center">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                Chọn bộ thủ tương ứng với nghĩa sau
+              </div>
+              <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">${card.meaning}</div>
+              <div class="text-xs sm:text-sm font-semibold text-slate-500 mt-1">
+                (${card.strokes} nét • ${GROUPS_META.find(g => g.id === card.group).shortName})
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              ${options.map(opt => `
+                <button id="mc-opt-${opt.num}" onclick="answerMcChar(${card.num}, ${opt.num})"
+                  class="mc-btn bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 transition active:scale-95">
+                  <span class="font-han text-4xl sm:text-5xl font-bold text-slate-900">${opt.char}</span>
+                  <span class="text-xs font-bold text-slate-500">${opt.strokes} nét</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <div id="quiz-feedback-box" class="hidden rounded-2xl p-4 text-sm font-semibold border"></div>
+          </div>
+        `;
+      } else {
+        // char-to-meaning
+        const distractors = shuffleArray(RADICALS.filter(r => r.num !== card.num)).slice(0, 3);
+        const options = shuffleArray([card, ...distractors]);
+
+        stage.innerHTML = `
+          <div class="max-w-2xl w-full mx-auto space-y-5">
+            <div class="bg-[#FFFDF7] border-2 border-amber-300 rounded-3xl p-5 sm:p-6 text-center">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                Nhìn chữ &amp; nghe đọc để chọn nghĩa đúng
+              </div>
+              <div class="font-han text-6xl sm:text-7xl font-black text-slate-900 mt-2">${card.char}</div>
+              <button type="button" onclick="speakChineseText('${card.char}', '${card.hanViet}')"
+                class="mt-3 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                🔊 Nghe phát âm
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${options.map(opt => `
+                <button id="mc-opt-${opt.num}" onclick="answerMcMeaning(${card.num}, ${opt.num})"
+                  class="mc-btn text-left bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-400 rounded-2xl p-4 transition active:scale-95">
+                  <div class="text-sm sm:text-base font-extrabold text-slate-900">${opt.meaning}</div>
+                  <div class="text-xs font-semibold text-amber-800 mt-0.5">Hán Việt: ${opt.hanViet}</div>
+                </button>
+              `).join("")}
+            </div>
+
+            <div id="quiz-feedback-box" class="hidden rounded-2xl p-4 text-sm font-semibold border"></div>
+          </div>
+        `;
+        // Tự động gợi ý đọc nhẹ nhàng nếu hỗ trợ
+        speakChineseText(card.char);
+      }
+    }
+
+    function flipQuizCard() {
+      const inner = document.getElementById("quiz-flip-inner");
+      if (!inner) return;
+      quizCardFlipped = !quizCardFlipped;
+      if (quizCardFlipped) {
+        inner.classList.add("rotate-y-180");
+      } else {
+        inner.classList.remove("rotate-y-180");
+      }
+    }
+
+    function gradeFlipCard(isCorrect) {
+      const card = quizCards[quizIndex];
+      if (!card) return;
+
+      if (isCorrect) {
+        quizCorrectCount++;
+        masteredSet.add(card.num);
+        reviewQueueSet.delete(card.num);
+      } else {
+        quizMissedNums.push(card.num);
+        reviewQueueSet.add(card.num);
+      }
+      saveProgress();
+      renderGlobalProgress();
+
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    function answerMcChar(targetNum, chosenNum) {
+      if (quizAnsweredCurrent) return;
+      quizAnsweredCurrent = true;
+
+      const targetCard = RADICALS.find(r => r.num === targetNum);
+      const isCorrect = targetNum === chosenNum;
+
+      document.querySelectorAll(".mc-btn").forEach(btn => btn.disabled = true);
+
+      const chosenBtn = document.getElementById(`mc-opt-${chosenNum}`);
+      const correctBtn = document.getElementById(`mc-opt-${targetNum}`);
+
+      if (correctBtn) {
+        correctBtn.classList.remove("bg-white", "border-amber-200");
+        correctBtn.classList.add("bg-emerald-50", "border-emerald-500", "ring-2", "ring-emerald-300");
+      }
+
+      const fb = document.getElementById("quiz-feedback-box");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        quizCorrectCount++;
+        masteredSet.add(targetNum);
+        reviewQueueSet.delete(targetNum);
+        fb.className = "rounded-2xl p-4 text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-wrap items-center justify-between gap-3";
+        fb.innerHTML = `
+          <div>
+            ✅ Chính xác! <strong>${targetCard.char}</strong> (${targetCard.pinyin} • ${targetCard.hanViet}) = ${targetCard.meaning}.
+          </div>
+          <button onclick="advanceQuizQuestion()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            Tiếp tục →
+          </button>
+        `;
+      } else {
+        if (chosenBtn) {
+          chosenBtn.classList.remove("bg-white", "border-amber-200");
+          chosenBtn.classList.add("bg-rose-50", "border-rose-500");
+        }
+        quizMissedNums.push(targetNum);
+        reviewQueueSet.add(targetNum);
+        fb.className = "rounded-2xl p-4 text-sm font-semibold border bg-rose-50 border-rose-300 text-rose-900 flex flex-wrap items-center justify-between gap-3";
+        fb.innerHTML = `
+          <div>
+            ❌ Đáp án đúng là <strong>${targetCard.char}</strong> (${targetCard.pinyin} • ${targetCard.hanViet}) — ${targetCard.meaning}. Đã thêm vào danh sách ôn lại.
+          </div>
+          <button onclick="advanceQuizQuestion()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+            Tiếp tục →
+          </button>
+        `;
+      }
+
+      saveProgress();
+      renderGlobalProgress();
+      document.getElementById("quiz-score-correct").textContent = quizCorrectCount;
+    }
+
+    function answerMcMeaning(targetNum, chosenNum) {
+      if (quizAnsweredCurrent) return;
+      quizAnsweredCurrent = true;
+
+      const targetCard = RADICALS.find(r => r.num === targetNum);
+      const isCorrect = targetNum === chosenNum;
+
+      document.querySelectorAll(".mc-btn").forEach(btn => btn.disabled = true);
+
+      const chosenBtn = document.getElementById(`mc-opt-${chosenNum}`);
+      const correctBtn = document.getElementById(`mc-opt-${targetNum}`);
+
+      if (correctBtn) {
+        correctBtn.classList.remove("bg-white", "border-amber-200");
+        correctBtn.classList.add("bg-emerald-50", "border-emerald-500", "ring-2", "ring-emerald-300");
+      }
+
+      const fb = document.getElementById("quiz-feedback-box");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        quizCorrectCount++;
+        masteredSet.add(targetNum);
+        reviewQueueSet.delete(targetNum);
+        fb.className = "rounded-2xl p-4 text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900 flex flex-wrap items-center justify-between gap-3";
+        fb.innerHTML = `
+          <div>
+            ✅ Chuẩn xác! <strong>${targetCard.char}</strong> đọc là <strong>${targetCard.pinyin}</strong> (${targetCard.hanViet}): ${targetCard.meaning}.
+          </div>
+          <button onclick="advanceQuizQuestion()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            Tiếp tục →
+          </button>
+        `;
+      } else {
+        if (chosenBtn) {
+          chosenBtn.classList.remove("bg-white", "border-amber-200");
+          chosenBtn.classList.add("bg-rose-50", "border-rose-500");
+        }
+        quizMissedNums.push(targetNum);
+        reviewQueueSet.add(targetNum);
+        fb.className = "rounded-2xl p-4 text-sm font-semibold border bg-rose-50 border-rose-300 text-rose-900 flex flex-wrap items-center justify-between gap-3";
+        fb.innerHTML = `
+          <div>
+            ❌ Chưa đúng! <strong>${targetCard.char}</strong> (${targetCard.pinyin} • ${targetCard.hanViet}) có nghĩa là: <strong>${targetCard.meaning}</strong>.
+          </div>
+          <button onclick="advanceQuizQuestion()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">
+            Tiếp tục →
+          </button>
+        `;
+      }
+
+      saveProgress();
+      renderGlobalProgress();
+      document.getElementById("quiz-score-correct").textContent = quizCorrectCount;
+    }
+
+    function advanceQuizQuestion() {
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    function showQuizResults() {
+      document.getElementById("quiz-active-panel").classList.add("hidden");
+      document.getElementById("quiz-result-panel").classList.remove("hidden");
+
+      const total = quizCards.length;
+      const wrongCount = total - quizCorrectCount;
+      const acc = total > 0 ? Math.round((quizCorrectCount / total) * 100) : 0;
+
+      document.getElementById("res-correct-count").textContent = quizCorrectCount;
+      document.getElementById("res-wrong-count").textContent = wrongCount;
+      document.getElementById("res-accuracy").textContent = `${acc}%`;
+
+      const trophyEl = document.getElementById("result-trophy");
+      const summaryEl = document.getElementById("result-summary-text");
+
+      if (acc >= 85) {
+        trophyEl.textContent = "🏆";
+        summaryEl.textContent = "Xuất sắc! Bạn nắm vững các bộ thủ trong lượt kiểm tra này.";
+      } else if (acc >= 50) {
+        trophyEl.textContent = "🌟";
+        summaryEl.textContent = "Làm tốt lắm! Hãy ôn thêm các thẻ chưa chắc để nhớ lâu hơn nhé.";
+      } else {
+        trophyEl.textContent = "💪";
+        summaryEl.textContent = "Khởi đầu tốt! Hãy chuyển các thẻ cần ôn sang danh sách ôn tập và học lại flashcard.";
+      }
+
+      const uniqueMissed = [...new Set(quizMissedNums)];
+      const missedContainer = document.getElementById("result-missed-container");
+      const missedGrid = document.getElementById("result-missed-grid");
+      const missedCountSpan = document.getElementById("res-missed-list-count");
+
+      if (uniqueMissed.length > 0) {
+        missedContainer.classList.remove("hidden");
+        missedCountSpan.textContent = uniqueMissed.length;
+        missedGrid.innerHTML = uniqueMissed.map(num => {
+          const r = RADICALS.find(item => item.num === num);
+          if (!r) return "";
+          return `
+            <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <span class="font-han text-3xl font-bold text-slate-900">${r.char}</span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">#${r.num} • ${r.hanViet} (${r.pinyin})</div>
+                  <div class="text-xs text-slate-600">${r.meaning}</div>
+                </div>
+              </div>
+              <button onclick="openRadicalInFlashcard(${r.num})"
+                class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-amber-900 border border-amber-300 shrink-0">
+                Xem thẻ
+              </button>
+            </div>
+          `;
+        }).join("");
+      } else {
+        missedContainer.classList.add("hidden");
+      }
+
+      updateReviewQueueUI();
+    }
+
+    function openRadicalInFlashcard(num) {
+      const r = RADICALS.find(item => item.num === num);
+      if (!r) return;
+      currentGroupId = r.group;
+      onlyUnlearnedInGroup = false;
+      switchMode("learn");
+      jumpToRadicalNum(num);
+    }
+
+    function sendMissedToReviewAndQuiz() {
+      const uniqueMissed = [...new Set(quizMissedNums)];
+      uniqueMissed.forEach(n => reviewQueueSet.add(n));
+      saveProgress();
+      updateReviewQueueUI();
+      startReviewQueueQuiz();
+    }
+
+    // =====================================================================
+    // KHỞI TẠO ỨNG DỤNG
+    // =====================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      renderLearnView();
+      updateReviewQueueUI();
+    });
+  </script>
+</body>
+</html>
